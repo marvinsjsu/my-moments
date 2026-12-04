@@ -2,6 +2,7 @@ import React, { useState, useEffect} from "react";
 import { Vibration } from "react-native";
 import { Flex, Center, HStack, Heading, Text, Button, Icon, IconButton, VStack, Container, Spacer } from "native-base";
 import { FontAwesome5 } from "@expo/vector-icons";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 import { useCountdown } from "../../hooks/useCountdown";
 
@@ -9,6 +10,7 @@ import { countdownDisplay } from "../../utils/time";
 import { addFocusItem } from "../../storage/focus";
 
 const DEFAULT_DURATION = 25 * 60;
+const KEEP_AWAKE_TAG = "focus-countdown";
 
 const DURATIONS: Record<string, number> = {
   5: 5 * 60,
@@ -32,6 +34,20 @@ export default function FocusCountdown({ activity, onDone }: FocusCountdownProp)
       duration: selectedDuration,
     });
   };
+
+  // Keep the screen on only while the timer is actually running. The cleanup
+  // also releases it when paused, finished, or when the modal closes (unmount).
+  useEffect(() => {
+    if (!isStarted || isPaused) return;
+
+    activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch((error) => {
+      console.warn("Failed to keep screen awake: ", error);
+    });
+
+    return () => {
+      deactivateKeepAwake(KEEP_AWAKE_TAG);
+    };
+  }, [isStarted, isPaused]);
 
   useEffect(() => {
     if (isStarted && countDown === -1) {

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Vibration } from "react-native";
 import { Flex, IconButton, Icon } from "native-base";
 import { Ionicons } from "@expo/vector-icons";
-import { useKeepAwake } from "expo-keep-awake";
 
 import Modal from "../../components/styled/Modal";
 import NextButton from "../buttons/ControlButton";
@@ -35,8 +34,6 @@ export default function FocusModal({
   backButtonCallback = () => {},
 }: FocusModalProps) {
   const [ isDone, setIsDone ] = useState(false);
-  
-  useKeepAwake();
 
   return (
     <Modal
