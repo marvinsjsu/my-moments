@@ -12,6 +12,8 @@
 #   trello.sh move    <card-id> <list-id>         move card to a list
 #   trello.sh comment <card-id>                   add a comment; text is read from stdin
 #   trello.sh check   <card-id> <check-item-id> [complete|incomplete]
+#   trello.sh create  <list-id> <name>            create a card; description read from stdin
+#   trello.sh checklist <card-id> [name]          add a checklist; one item per stdin line
 set -euo pipefail
 
 API="https://api.trello.com/1"
@@ -82,8 +84,23 @@ case "$cmd" in
     [[ $state == complete || $state == incomplete ]] || die "state must be complete or incomplete"
     req PUT "/cards/$id/checkItem/$item" -d "state=$state" | pretty
     ;;
+  create)
+    list=$(norm_id "${1:-}"); name=${2:-}
+    [[ -n $name ]] || die "usage: create <list-id> <name>  (description on stdin)"
+    req POST /cards --data-urlencode "idList=$list" --data-urlencode "name=$name" \
+      --data-urlencode "desc@-" | jq '{id, name, shortLink, url}'
+    ;;
+  checklist)
+    id=$(norm_id "${1:-}"); name=${2:-Acceptance criteria}
+    cl=$(req POST /checklists -d "idCard=$id" --data-urlencode "name=$name" | jq -r .id)
+    while IFS= read -r item; do
+      [[ -n $item ]] || continue
+      req POST "/checklists/$cl/checkItems" --data-urlencode "name=$item" >/dev/null
+    done
+    echo "checklist $cl created"
+    ;;
   *)
-    sed -n '2,14p' "$0" >&2
+    sed -n '2,16p' "$0" >&2
     exit 1
     ;;
 esac

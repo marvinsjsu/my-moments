@@ -13,8 +13,8 @@ All Trello calls go through the helper script at `.claude/skills/implement-featu
 
 ## Configuration
 
-- In-progress list name: `$TRELLO_IN_PROGRESS_LIST`, or `In Progress` if unset
-- Review list name: `$TRELLO_REVIEW_LIST`, or `Review` if unset
+- In-progress list name: `$TRELLO_IN_PROGRESS_LIST`, or `in-progress` if unset
+- Review list name: `$TRELLO_REVIEW_LIST`, or `in-review` if unset
 
 Match list names case-insensitively. If a list doesn't exist on the board, skip that move and say so in the final report. Never create lists.
 
