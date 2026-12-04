@@ -16,7 +16,7 @@ export const getFocusEntries = async (): Promise<FocusItem[]> => {
     const dailyFocusKey = getFocusKey();
     return focusData[dailyFocusKey];
   } catch (error: Error) {
-    console.log('Failed to get focus entries - ', error.message);
+    console.warn('Failed to get focus entries - ', error.message);
     return [];
   }
 };
@@ -32,7 +32,7 @@ export const initFocus = async (): Promise<Boolean> => {
       });
       return true;
     } catch (error) {
-      console.log('Fetching focus data error: ', error);
+      console.warn('Fetching focus data error: ', error);
       return false;
     }
   } 

@@ -18,8 +18,6 @@ export function SansProText(props: Text["props"]) {
 export function SansProBoldText(props: Text["props"]) {
   const color = useFontColor();
 
-console.log({ color });
-
   return (
     <Text
       {...props}

@@ -1,15 +1,8 @@
-import { useEffect } from "react";
 import { View, Text, Button, StyleSheet } from "react-native";
 
 import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 
 export default function SettingsScreen({ navigation }: NativeStackHeaderProps) {
-
-  useEffect(() => {
-    console.log("Rendering SettingsScreen");
-
-    return () => console.log("Unmounting SettingsScreen");
-  }, []);
 
   return (
     <View style={styles.container}>

@@ -15,8 +15,6 @@ export default function App() {
   const [ isLoadingDone ] = useCachedResources();
   const colorScheme = useColorScheme();
 
-  console.log({ colorScheme });
-
   const config = {
     dependencies: {
       'linear-gradient': LinearGradient

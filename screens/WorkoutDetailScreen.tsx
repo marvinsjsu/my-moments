@@ -52,8 +52,6 @@ export default function WorkoutDetailScreen ({ route }: Navigation) {
   const workoutName = sequence.length > 0 ? sequence[sequence.length - 1].name : "";
   const nextWorkoutName = hasNextWorkout && workout.sequence[nextWorkoutIdx].name;
 
-  console.log({ nextWorkoutName, workout, nextWorkoutIdx });
-
   const addItemToSequence = (idx: number) => {
     if (idx < workout.sequence.length) {
       setSequence([...sequence, workout?.sequence[idx]]);
