@@ -15,6 +15,9 @@ type CountDownReturn = [
 
 export function useCountdown(initialCountValue: number = -1): CountDownReturn {
   const [ initialCount, setInitialCount ] = useState<number>(initialCountValue);
+  // Bumped on every start(count) so the countdown restarts even when the new
+  // duration equals the previous one (state alone would not change).
+  const [ runId, setRunId ] = useState<number>(0);
   const [ countDown, setCountDown ] = useState<number>(-1);
   const [ isStarted, setIsStarted ] = useState<boolean>(false);
   const [ isPaused, setIsPaused ] = useState<boolean>(false);
@@ -55,13 +58,17 @@ export function useCountdown(initialCountValue: number = -1): CountDownReturn {
 
   useEffect(() => {
     setCountDown(initialCount);
-  }, [initialCount]);
+  }, [initialCount, runId]);
 
   return [
     { countDown, isStarted, isPaused },
     { 
       start: (count) => {
-        setInitialCount(count ?? initialCount);
+        // No count means resume from the current value.
+        if (count !== undefined) {
+          setInitialCount(count);
+          setRunId((id) => id + 1);
+        }
         setIsPaused(false);
       },
       pause: () => {
