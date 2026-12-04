@@ -18,6 +18,16 @@ export default function Countdown({ onDone }: CountdownProps) {
   const countDisplay = CountdownValues[idx];
   const intervalRef = useRef<number | null>();
 
+  // Stop the timer if the screen is left mid-countdown.
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (intervalRef.current && idx < 0) {
       clearInterval(intervalRef.current);
