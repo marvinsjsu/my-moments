@@ -10,11 +10,16 @@ export const getFocusKey = () => {
   return `${JournalDataKeys.FocusEntries}-${getDate()}`;
 };
 
+type FocusData = Record<string, FocusItem[]>;
+
+const getAllFocusData = async (): Promise<FocusData> => {
+  return (await getData(DataKeys.FocusData)) ?? {};
+};
+
 export const getFocusEntries = async (): Promise<FocusItem[]> => {
   try {
-    const focusData = await getData(DataKeys.FocusData);
-    const dailyFocusKey = getFocusKey();
-    return focusData[dailyFocusKey];
+    const focusData = await getAllFocusData();
+    return focusData[getFocusKey()] ?? [];
   } catch (error: Error) {
     console.warn('Failed to get focus entries - ', error.message);
     return [];
@@ -41,19 +46,16 @@ export const initFocus = async (): Promise<Boolean> => {
 };
 
 export const addFocusItem = async (focusItem: FocusItem): Promise<FocusItem[]> => {
-  let focusEntries = await getFocusEntries();
-
-  if (focusEntries) {
-    focusEntries.unshift(focusItem);
-  } else {
-    focusEntries = [focusItem];
-  }
-
+  // Keep every day's entries; only today's key is updated.
+  const focusData = await getAllFocusData();
   const dailyFocusKey = getFocusKey();
+  const focusEntries = [focusItem, ...(focusData[dailyFocusKey] ?? [])];
+
   await storeData(DataKeys.FocusData, {
+    ...focusData,
     [dailyFocusKey]: focusEntries,
   });
-  
+
   return focusEntries;
 };
 
