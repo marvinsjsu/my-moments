@@ -80,7 +80,6 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
         <PressableText
           text="Submit"
           onPress={handleSubmit((data) => {
-            console.log({ data });
             onSubmit(data as GratitudeFormData);
           })}
         />

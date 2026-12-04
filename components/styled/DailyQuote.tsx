@@ -1,30 +1,39 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 
 import { SansProBoldText } from "./SansProText";
-import { getDailyQuote, startJournalInit } from "../../storage/journal";
+import { getDailyQuote, getFallbackQuote, startJournalInit } from "../../storage/journal";
 
 import { DailyQuoteItem } from "../../types/data";
 
 export default function DailyQuote() {
-  const [ quote, setQoute ] = useState<DailyQuoteItem>({
-    quoteText: "",
-    quoteAuthor: "",
-  });
+  const [ quote, setQuote ] = useState<DailyQuoteItem | null>(null);
+  const isFocused = useIsFocused();
 
   useEffect(() => {
+    if (!isFocused) return;
+
+    let isMounted = true;
+
     const loadDailyQuote = async () => {
-      // Wait for the background quote request started at app launch.
+      // Waits for the request started at app launch, or retries it if it failed.
       await startJournalInit();
       const dailyQuote = await getDailyQuote();
 
-      if (dailyQuote) {
-        setQoute(dailyQuote);
+      if (isMounted) {
+        setQuote(dailyQuote ?? getFallbackQuote());
       }
     };
 
     loadDailyQuote();
-  }, []);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isFocused]);
+
+  if (!quote) return null;
 
   return(
     <View style={styles.container}>

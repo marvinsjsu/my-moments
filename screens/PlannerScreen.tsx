@@ -1,5 +1,4 @@
 import React from "react";
-import { useEffect } from "react";
 import { View, Text, Button, StyleSheet } from "react-native";
 
 import WorkoutForm from "../components/styled/WorkoutForm";
@@ -9,14 +8,7 @@ import { WorkoutItemForm } from "../types/data";
 
 export default function PlannerScreen({ navigation }: NativeStackHeaderProps) {
 
-  useEffect(() => {
-    console.log("Rendering PlannerScreen");
-
-    return () => console.log("Unmounting PlannerScreen");
-  }, []);
-
   const handleSubmit = (form: WorkoutItemForm) => {
-    console.log({ form });
     alert(`${form.name} - ${form.duration}`);
   };
 

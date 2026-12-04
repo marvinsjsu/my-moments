@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { View, Text, Button, StyleSheet } from "react-native";
 
 import DailyQuote from "../components/styled/DailyQuote";
@@ -15,12 +15,6 @@ import { JournalSteps } from "../constants";
 export default function JournalScreen({ navigation }: NativeStackHeaderProps) {
 
   const [ step, setStep ] = useState<JournalSteps>(JournalSteps.Start);
-
-  useEffect(() => {
-    console.log("Rendering JournalScreen");
-
-    return () => console.log("Unmounting JournalScreen");
-  }, []);
 
   const handleSubmitGratitudeForm = (data: GratitudeFormData) => {};
   const handleSubmitJournalForm = (data: JournalFormData) => {};

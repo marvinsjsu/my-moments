@@ -37,7 +37,6 @@ export default function JournalForm({ onSubmit }: JournalFormProps) {
         <PressableText
           text="Submit"
           onPress={handleSubmit((data) => {
-            console.log({ data });
             onSubmit(data as JournalFormData);
           })}
         />

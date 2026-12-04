@@ -52,7 +52,6 @@ export default function WorkoutForm({ onSubmit }: WorkoutFormProps) {
         <PressableText
           text="Submit"
           onPress={handleSubmit((data) => {
-            console.log({ data });
             onSubmit(data as WorkoutItemForm);
           })}
         />
