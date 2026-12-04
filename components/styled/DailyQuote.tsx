@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
 
 import { SansProBoldText } from "./SansProText";
-import { getDailyQuote } from "../../storage/journal";
+import { getDailyQuote, startJournalInit } from "../../storage/journal";
 
 import { DailyQuoteItem } from "../../types/data";
 
@@ -14,8 +14,13 @@ export default function DailyQuote() {
 
   useEffect(() => {
     const loadDailyQuote = async () => {
+      // Wait for the background quote request started at app launch.
+      await startJournalInit();
       const dailyQuote = await getDailyQuote();
-      setQoute(dailyQuote);
+
+      if (dailyQuote) {
+        setQoute(dailyQuote);
+      }
     };
 
     loadDailyQuote();

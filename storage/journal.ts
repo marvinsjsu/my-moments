@@ -9,10 +9,9 @@ export const getDailyQuoteKey = () => {
   return `${JournalDataKeys.DailyQuote}-${getDate()}`;
 };
 
-export const getDailyQuote = async (): Promise<DailyQuoteItem> => {
+export const getDailyQuote = async (): Promise<DailyQuoteItem | undefined> => {
   const journalData = await getData(DataKeys.JournalData);
-  const dailyQuoteKey = getDailyQuoteKey();
-  return journalData[dailyQuoteKey];
+  return journalData?.[getDailyQuoteKey()];
 };
 
 export const initJournal = async (): Promise<Boolean> => {
@@ -47,7 +46,7 @@ export const loadDailyQuote = async (): Promise<Boolean> => {
     const dailyQuote = await fetchDailyQuote();
     const dailyQuoteKey = getDailyQuoteKey();
 
-    const journalData = await getData(DataKeys.JournalData);
+    const journalData = (await getData(DataKeys.JournalData)) ?? {};
     journalData[dailyQuoteKey] = dailyQuote;
     await storeData(DataKeys.JournalData, journalData);
     return true;
@@ -58,9 +57,44 @@ export const loadDailyQuote = async (): Promise<Boolean> => {
   return false;
 };
 
+const QUOTE_FETCH_TIMEOUT_MS = 8000;
+
 export const fetchDailyQuote = async (): Promise<DailyQuoteItem> => {
-  const response = await fetch(QuoteApiURL);
-  return await response.json();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), QUOTE_FETCH_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(QuoteApiURL, { signal: controller.signal });
+
+    if (!response.ok) {
+      throw new Error(`Quote request failed with status ${response.status}`);
+    }
+
+    return await response.json();
+  } finally {
+    clearTimeout(timeoutId);
+  }
+};
+
+let pendingJournalInit: Promise<Boolean> | null = null;
+
+/**
+ * Runs initJournal at most once at a time and never rejects, so callers can
+ * start it without blocking startup and later await the same request.
+ */
+export const startJournalInit = (): Promise<Boolean> => {
+  if (!pendingJournalInit) {
+    pendingJournalInit = initJournal()
+      .catch((error) => {
+        console.log('Journal init failed: ', error);
+        return false;
+      })
+      .finally(() => {
+        pendingJournalInit = null;
+      });
+  }
+
+  return pendingJournalInit;
 };
 
 // export const getJournalEntries = async (): Promise<JournalEntry[]> => {
