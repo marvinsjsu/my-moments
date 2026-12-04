@@ -28,8 +28,16 @@ export function secondsToMinutes(sec: number): [string, number, number] {
   return [formattedArr.join(" "), minutes, seconds];
 }
 
+const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`);
+
+// Stable YYYY-MM-DD from *local* date parts. Independent of device locale and
+// (unlike toISOString) of UTC, so the day rolls over at local midnight.
+export const formatDateKey = (date: Date) => {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+};
+
 export const getDate = () => {
-  return (new Date()).toLocaleDateString();
+  return formatDateKey(new Date());
 };
 
 export const getInitialSleepTime = () => {

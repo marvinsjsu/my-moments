@@ -3,6 +3,7 @@ import * as Font from "expo-font";
 
 import { initWorkouts } from "../storage/workout";
 import { startJournalInit } from "../storage/journal";
+import { migrateDateKeys } from "../storage/migrations";
 
 export default function useCachedResources() {
   const [ isLoadingDone, setIsLoadingDone ] = useState(false);
@@ -15,6 +16,7 @@ export default function useCachedResources() {
           "sanspro-bold": require("../assets/fonts/SourceSansPro-Bold.ttf"),
           "sans3-italic": require("../assets/fonts/SourceSans3-BoldItalic.ttf"),
         });
+        await migrateDateKeys();
         await initWorkouts();
       } catch(error) {
         console.warn(error);
