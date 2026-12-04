@@ -1,6 +1,7 @@
 import { containsKey, getData, removeItem, storeData } from "../storage";
 import { DataKeys, JournalDataKeys } from '../constants';
 import { QuoteApiURL } from "../constants/api";
+import { FALLBACK_QUOTES } from "../constants/fallbackQuotes";
 import { getDate } from "../utils/time";
 
 import { DailyQuoteItem } from "../types/data";
@@ -12,6 +13,12 @@ export const getDailyQuoteKey = () => {
 export const getDailyQuote = async (): Promise<DailyQuoteItem | undefined> => {
   const journalData = await getData(DataKeys.JournalData);
   return journalData?.[getDailyQuoteKey()];
+};
+
+// Same fallback quote all day, a different one each day.
+export const getFallbackQuote = (): DailyQuoteItem => {
+  const dayNumber = Math.floor(Date.now() / (24 * 60 * 60 * 1000));
+  return FALLBACK_QUOTES[dayNumber % FALLBACK_QUOTES.length];
 };
 
 export const initJournal = async (): Promise<Boolean> => {
@@ -28,7 +35,7 @@ export const initJournal = async (): Promise<Boolean> => {
       });
       return true;
     } catch (error) {
-      console.log('Fetching journal data error: ', error);
+      console.warn('Fetching journal data error: ', error);
       return false;
     }
   } else {
@@ -51,7 +58,7 @@ export const loadDailyQuote = async (): Promise<Boolean> => {
     await storeData(DataKeys.JournalData, journalData);
     return true;
   } catch (error) {
-    console.log('Error loading daily quote: ', error);
+    console.warn('Error loading daily quote: ', error);
   }
 
   return false;
@@ -86,7 +93,7 @@ export const startJournalInit = (): Promise<Boolean> => {
   if (!pendingJournalInit) {
     pendingJournalInit = initJournal()
       .catch((error) => {
-        console.log('Journal init failed: ', error);
+        console.warn('Journal init failed: ', error);
         return false;
       })
       .finally(() => {
