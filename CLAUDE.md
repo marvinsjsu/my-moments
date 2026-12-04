@@ -8,7 +8,7 @@ My Moments: an Expo (SDK 48) / React Native 0.71 / TypeScript app, primarily tar
 
 ## Commands
 
-- `npm install` (npm is the package manager and `package-lock.json` is the lockfile; `yarn.lock` is stale and pending removal, do not update it)
+- `npm install` (npm is the package manager; `package-lock.json` is the only lockfile)
 - `npm start` / `expo start` — dev server; press `i` for the iOS simulator
 - `npm run ios`, `npm run android`, `npm run web`
 - `npm run lint` — ESLint (react-hooks rules, `no-console` except `warn`/`error`). Four `exhaustive-deps` warnings are known and intentionally unfixed.
