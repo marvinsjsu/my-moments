@@ -34,11 +34,19 @@ Compare the spec against the codebase (read `CLAUDE.md` first). If the card is a
 
 ### 3. Prepare
 
-1. Run `git status`. If the working tree has uncommitted changes, ask the user how to proceed. Don't stash or discard anything on your own.
-2. Create a branch from up-to-date `main` named `feature/<shortLink>-<kebab-case-title>`, truncated to about 50 characters. If that branch already exists, check it out and continue from it.
-3. If `node_modules` is missing, run `npm install`.
-4. Record a type-check baseline: `npx tsc --noEmit 2>&1 | grep "error TS" | sort > /tmp/tsc-baseline-<shortLink>.txt`. The codebase already has type errors, and only new ones count.
-5. Move the card to the in-progress list: get the board's lists with `trello.sh lists <idBoard>`, then run `trello.sh move <cardId> <listId>`.
+Each run works in its own git worktree under `.claude/worktrees/`, so several sessions can implement different cards in parallel without touching each other's files or branches. Never run `git checkout`/`git switch` in the main checkout.
+
+1. Pick the branch name `feature/<shortLink>-<kebab-case-title>`, truncated to about 50 characters. The worktree directory is `.claude/worktrees/<shortLink>`.
+2. Create or reuse the worktree. Run these from the main checkout (`git rev-parse --show-toplevel` of the original directory), and skip this step if the session is already inside a worktree for this card:
+   - Run `git worktree list`. If the branch is already checked out in a worktree, reuse that path and continue from it.
+   - Otherwise run `git fetch origin main`, then:
+     - if the branch exists locally: `git worktree add .claude/worktrees/<shortLink> <branch>`
+     - if not: `git worktree add -b <branch> .claude/worktrees/<shortLink> origin/main`
+   - Switch the session into it with EnterWorktree, passing `path` set to the absolute worktree path.
+3. Run `git status` in the worktree. A new worktree is clean; if a reused one has uncommitted changes, ask the user how to proceed. Don't stash or discard anything on your own.
+4. Run `npm install` in the worktree (`node_modules` is not shared between worktrees; npm's cache keeps this fast). Don't symlink it to the main checkout.
+5. Record a type-check baseline: `npx tsc --noEmit 2>&1 | grep "error TS" | sort > /tmp/tsc-baseline-<shortLink>.txt`. The codebase already has type errors, and only new ones count.
+6. Move the card to the in-progress list: get the board's lists with `trello.sh lists <idBoard>`, then run `trello.sh move <cardId> <listId>`.
 
 ### 4. Implement
 
@@ -53,7 +61,7 @@ Compare the spec against the codebase (read `CLAUDE.md` first). If the card is a
 ### 5. Verify
 
 1. Run `npx tsc --noEmit 2>&1 | grep "error TS" | sort` and diff the output against the baseline. Fix every new error in files you touched.
-2. The project has no test runner. Write concrete manual test steps for the iOS simulator (`npm run ios`), covering each acceptance criterion and the edge cases you can think of: empty state, first launch, offline, day rollover for date-keyed data, dark mode.
+2. The project has no test runner. Write concrete manual test steps for the iOS simulator (`npm run ios`; when other sessions may be running Metro, give each its own port, e.g. `npx expo start --port 8082`), covering each acceptance criterion and the edge cases you can think of: empty state, first launch, offline, day rollover for date-keyed data, dark mode.
 
 ### 6. Commit
 
@@ -82,5 +90,6 @@ Cover what was implemented, the checklist items that remain open and why, the ty
    export TRELLO_TOKEN=...
    ```
    or add them under `"env"` in `.claude/settings.local.json`, which is personal and not committed.
+   Worktrees don't contain the gitignored `.claude/settings.local.json`. Sessions started from the main checkout keep their env, but a session launched from inside a worktree won't see these values, so prefer the shell profile if you start sessions that way.
 3. Optionally set `TRELLO_IN_PROGRESS_LIST` and `TRELLO_REVIEW_LIST` to match your board's list names.
 4. Check the setup with `bash .claude/skills/implement-feature/trello.sh whoami`.
