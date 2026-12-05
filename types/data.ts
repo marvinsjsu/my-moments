@@ -11,6 +11,13 @@ export type GratitudeFormData = {
   gratitude3: string,
 };
 
+// Answers to "What would make today great?".
+export type TodayGreatFormData = {
+  great1: string,
+  great2: string,
+  great3: string,
+};
+
 export type JournalFormData = {
   journal: string,
 };
@@ -24,13 +31,17 @@ export type DailyQuoteItem = {
 };
 
 // One entry per day, stored in an object keyed by the day key (YYYY-MM-DD).
-export type ThoughtEntry = {
+// Filled in from the Gratitude tab (gratitude, great, affirmation) and the
+// Journal tab (journal).
+export type DailyEntry = {
   date: string,
   gratitude?: GratitudeFormData,
+  great?: TodayGreatFormData,
+  affirmation?: string,
   journal?: string,
 };
 
-export type ThoughtEntries = Record<string, ThoughtEntry>;
+export type DailyEntries = Record<string, DailyEntry>;
 
 export type FocusItem = {
   activity: string,

@@ -4,7 +4,8 @@ One document per tab. Each explains how the screen works today and lists known i
 
 | Tab | Doc | Entry point |
 | --- | --- | --- |
-| Thoughts | [thoughts.md](thoughts.md) | `screens/JournalScreen.tsx` |
+| Gratitude | [gratitude.md](gratitude.md) | `screens/GratitudeScreen.tsx` |
+| Journal | [journal.md](journal.md) | `screens/JournalScreen.tsx` |
 | Focus | [focus.md](focus.md) | `screens/FocusScreen.tsx` |
 | Games | [games.md](games.md) | `screens/GamesScreen.tsx`, `screens/games/` |
 | About | [about.md](about.md) | `screens/AboutScreen.tsx` |

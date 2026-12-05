@@ -9,7 +9,7 @@ export default function NotFoundScreen() {
       <Stack.Screen options={{ title: "Oops!" }} />
       <PlaceholderScreen title="Not found" message="This screen doesn't exist.">
         <Link href="/">
-          <SansProText>Go to the Thoughts tab</SansProText>
+          <SansProText>Go to the Gratitude tab</SansProText>
         </Link>
       </PlaceholderScreen>
     </>

@@ -1,39 +1,40 @@
 import { act, create } from "react-test-renderer";
 import { createElement } from "react";
 
-import { ThoughtsProvider, useThoughts } from "@/context/ThoughtsContext";
-import { getThoughts, saveThoughts } from "@/storage/thoughts";
+import { DailyEntriesProvider, useDailyEntries } from "@/context/DailyEntriesContext";
+import { getDailyEntries, saveDailyEntries } from "@/storage/dailyEntries";
 import { getDate } from "@/utils/time";
-import { ThoughtEntries } from "@/types/data";
+import { DailyEntries } from "@/types/data";
 
-jest.mock("@/storage/thoughts", () => ({
-  getThoughts: jest.fn(),
-  saveThoughts: jest.fn(),
+jest.mock("@/storage/dailyEntries", () => ({
+  getDailyEntries: jest.fn(),
+  saveDailyEntries: jest.fn(),
 }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const mockGet = getThoughts as jest.Mock;
-const mockSave = saveThoughts as jest.Mock;
+const mockGet = getDailyEntries as jest.Mock;
+const mockSave = saveDailyEntries as jest.Mock;
 
-const past: ThoughtEntries = {
+const past: DailyEntries = {
   "2020-01-02": { date: "2020-01-02", journal: "old day" },
 };
 
 const gratitude = { gratitude1: "a", gratitude2: "b", gratitude3: "c" };
+const great = { great1: "x", great2: "", great3: "z" };
 
-type Ctx = ReturnType<typeof useThoughts>;
+type Ctx = ReturnType<typeof useDailyEntries>;
 
 function mount() {
   const result: { current: Ctx | null } = { current: null };
 
   function Probe() {
-    result.current = useThoughts();
+    result.current = useDailyEntries();
     return null;
   }
 
   act(() => {
-    create(createElement(ThoughtsProvider, null, createElement(Probe)));
+    create(createElement(DailyEntriesProvider, null, createElement(Probe)));
   });
 
   return () => result.current!;
@@ -41,7 +42,7 @@ function mount() {
 
 const flush = () => act(async () => { await Promise.resolve(); });
 
-describe("ThoughtsContext", () => {
+describe("DailyEntriesContext", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     mockGet.mockReset();
@@ -50,8 +51,8 @@ describe("ThoughtsContext", () => {
   afterEach(() => jest.useRealTimers());
 
   it("never saves before the stored entries have loaded", async () => {
-    let resolveLoad: (value: ThoughtEntries) => void = () => {};
-    mockGet.mockReturnValue(new Promise<ThoughtEntries>((resolve) => { resolveLoad = resolve; }));
+    let resolveLoad: (value: DailyEntries) => void = () => {};
+    mockGet.mockReturnValue(new Promise<DailyEntries>((resolve) => { resolveLoad = resolve; }));
 
     const ctx = mount();
     act(() => { jest.advanceTimersByTime(1000); });
@@ -83,12 +84,14 @@ describe("ThoughtsContext", () => {
     warn.mockRestore();
   });
 
-  it("stores today's gratitude and journal in one entry, keeping past days", async () => {
+  it("stores every step of today in one entry, keeping past days", async () => {
     mockGet.mockResolvedValue(past);
     const ctx = mount();
     await flush();
 
     act(() => ctx().saveGratitude(gratitude));
+    act(() => ctx().saveTodayGreat(great));
+    act(() => ctx().saveAffirmation(" I am calm "));
     act(() => ctx().saveJournal("today"));
     act(() => { jest.advanceTimersByTime(1000); });
 
@@ -96,7 +99,7 @@ describe("ThoughtsContext", () => {
     expect(mockSave).toHaveBeenCalledTimes(1);
     expect(mockSave).toHaveBeenCalledWith({
       ...past,
-      [today]: { date: today, gratitude, journal: "today" },
+      [today]: { date: today, gratitude, great, affirmation: "I am calm", journal: "today" },
     });
   });
 
@@ -106,8 +109,12 @@ describe("ThoughtsContext", () => {
     await flush();
 
     act(() => ctx().saveGratitude(gratitude));
+    act(() => ctx().saveTodayGreat(great));
+    act(() => ctx().saveAffirmation("I am"));
     act(() => ctx().saveJournal("today"));
     act(() => ctx().saveGratitude({ gratitude1: " ", gratitude2: "", gratitude3: "" }));
+    act(() => ctx().saveTodayGreat({ great1: "", great2: "", great3: " " }));
+    act(() => ctx().saveAffirmation(""));
     act(() => ctx().saveJournal("   "));
 
     const today = getDate();

@@ -52,7 +52,7 @@ The Focus tab is a Pomodoro-style timer. You name what you're focusing on, pick 
 - [ ] **No alert when the timer ends in the background:** completion only vibrates, and only while the app is open. With the screen locked or another app in front, nothing happens. A local notification scheduled at the end time would fix it.
 - [ ] **Stopping early logs nothing:** closing the modal before the end saves no record, not even a partial one.
 - [ ] **No break timer:** the Pomodoro info describes 5- and 15-minute breaks, but the app has no break mode and doesn't count Pomodoros.
-- [ ] **History shows only today:** earlier days are stored but can't be viewed. A calendar like the one on Thoughts could cover this.
+- [ ] **History shows only today:** earlier days are stored but can't be viewed. A calendar like the one on Journal could cover this.
 - [ ] **The activity input isn't validated:**
   - A whitespace-only activity enables the button.
   - The text isn't trimmed before it's saved.
