@@ -11,9 +11,15 @@ type GratitudeFormProps = {
   onSubmit: (form: GratitudeFormData) => void,
 };
 
+const FIELDS: { name: keyof GratitudeFormData, placeholder: string }[] = [
+  { name: "gratitude1", placeholder: "1." },
+  { name: "gratitude2", placeholder: "2." },
+  { name: "gratitude3", placeholder: "3." },
+];
+
 export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
   const colors = useThemeColors();
-  const { control, handleSubmit } = useForm();
+  const { control, handleSubmit } = useForm<GratitudeFormData>();
 
   return (
     <View style={styles.container}>
@@ -21,72 +27,33 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
         I am grateful for ...
       </SansProBoldText>
       <View style={styles.inputContainer}>
-        <Controller
-          render={({ field: {onChange, value}}) => (
-            <TextInput
-              style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
-              placeholderTextColor={colors.placeholder}
-              onChangeText={onChange}
-              keyboardType="default"
-              autoCapitalize="none"
-              numberOfLines={5}
-              inputMode="text"
-              placeholder="1."
-              value={value}
-              multiline
-            />
-          )}
-          control={control}
-          rules={{
-            required: true,
-          }}
-          name="gratitude_1"
-        />
-        <Controller
-          render={({ field: {onChange, value}}) => (
-            <TextInput
-              style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
-              placeholderTextColor={colors.placeholder}
-              onChangeText={onChange}
-              keyboardType="default"
-              autoCapitalize="none"
-              numberOfLines={5}
-              inputMode="text"
-              placeholder="2."
-              value={value}
-            />
-          )}
-          control={control}
-          rules={{
-            required: true,
-          }}
-          name="gratitude_2"
-        />
-        <Controller
-          render={({ field: {onChange, value}}) => (
-            <TextInput
-              style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
-              placeholderTextColor={colors.placeholder}
-              onChangeText={onChange}
-              keyboardType="default"
-              autoCapitalize="none"
-              numberOfLines={5}
-              inputMode="text"
-              placeholder="3."
-              value={value}
-            />
-          )}
-          control={control}
-          rules={{
-            required: true,
-          }}
-          name="gratitude_3"
-        />
+        {FIELDS.map(({ name, placeholder }) => (
+          <Controller
+            key={name}
+            render={({ field: {onChange, value}}) => (
+              <TextInput
+                style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
+                placeholderTextColor={colors.placeholder}
+                onChangeText={onChange}
+                keyboardType="default"
+                autoCapitalize="none"
+                numberOfLines={5}
+                inputMode="text"
+                placeholder={placeholder}
+                value={value}
+                multiline
+              />
+            )}
+            control={control}
+            rules={{
+              required: true,
+            }}
+            name={name}
+          />
+        ))}
         <PressableText
           text="Submit"
-          onPress={handleSubmit((data) => {
-            onSubmit(data as GratitudeFormData);
-          })}
+          onPress={handleSubmit(onSubmit)}
         />
       </View>
     </View>
