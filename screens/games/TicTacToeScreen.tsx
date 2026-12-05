@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
 
 import HistoryButton from "@/components/buttons/HistoryButton";
 import ResetButton from "@/components/buttons/ResetButton";
 import { useGames } from "@/context/GamesContext";
+import useWinningPop from "@/hooks/useWinningPop";
 import { Cell, getTicTacToeWinner } from "@/utils/games";
+import AnimatedWinner from "@/components/styled/AnimatedWinner";
 import GradientBackground from "@/components/styled/GradientBackground";
 import { PRIMARY_YELLOW } from "@/constants/styles";
 
@@ -22,6 +24,7 @@ export default function TicTacToeScreen() {
   const winner = useMemo(() => getTicTacToeWinner(cells), [cells]);
   const isDraw = winner === null && cells.every((cell) => cell !== null);
   const isOver = winner !== null || isDraw;
+  const cellScales = useWinningPop(9, winner?.indices ?? []);
 
   const handlePressCell = (index: number) => {
     if (isOver || cells[index]) return;
@@ -45,16 +48,18 @@ export default function TicTacToeScreen() {
     setActivePlayer("x");
   };
 
-  const banner = winner
-    ? `"${winner.player}" wins! 🎉`
-    : isDraw
-      ? "no winner 😔"
-      : `${activePlayer} moves`;
-
   return (
     <GradientBackground style={styles.container}>
       <Stack.Screen options={{ title: "tic-tac-toe", headerRight: () => <HistoryButton game="tic-tac-toe" /> }} />
-      <Text style={styles.banner} accessibilityLiveRegion="polite">{banner}</Text>
+      <View style={styles.banner}>
+        {winner ? (
+          <AnimatedWinner winner={`"${winner.player}"`} />
+        ) : (
+          <Text style={styles.bannerText} accessibilityLiveRegion="polite">
+            {isDraw ? "no winner 😔" : `${activePlayer} moves`}
+          </Text>
+        )}
+      </View>
       <View style={styles.board}>
         {cells.map((value, index) => {
           const isWinningCell = winner?.indices.includes(index) ?? false;
@@ -67,9 +72,9 @@ export default function TicTacToeScreen() {
               style={[styles.cell, isWinningCell && styles.winningCell]}
               onPress={() => handlePressCell(index)}
             >
-              <Text style={[styles.mark, isWinningCell && styles.winningMark]}>
+              <Animated.Text style={[styles.mark, { transform: [{ scale: cellScales[index] }] }]}>
                 {value}
-              </Text>
+              </Animated.Text>
             </Pressable>
           );
         })}
@@ -89,6 +94,10 @@ const styles = StyleSheet.create({
     gap: 32,
   },
   banner: {
+    height: 36,
+    justifyContent: "center",
+  },
+  bannerText: {
     fontSize: 24,
     fontWeight: "bold",
     color: PRIMARY_YELLOW,
@@ -118,9 +127,6 @@ const styles = StyleSheet.create({
     fontSize: 40,
     fontWeight: "bold",
     color: PRIMARY_YELLOW,
-  },
-  winningMark: {
-    fontSize: 52,
   },
   controls: {
     height: 80,

@@ -85,6 +85,17 @@ export function getDropRow(board: ConnectFourBoard, column: number): number {
   return -1;
 }
 
+const CELEBRATION_EMOJIS = ["🙌", "🎉", "🥳", "🎊", "👏", "🕺"];
+const CELEBRATION_PHRASES = ["takes the win!", "gots it!", "gets it done!", "wins!"];
+
+// Random winner phrase and emoji, as in MyMoment. `random` returns a number in [0, 1).
+export function getCelebration(random: () => number = Math.random) {
+  const pick = (items: string[]) =>
+    items[Math.min(items.length - 1, Math.floor(random() * items.length))];
+
+  return { phrase: pick(CELEBRATION_PHRASES), emoji: pick(CELEBRATION_EMOJIS) };
+}
+
 export function formatMatch(match: Match): string {
   const time = new Date(match.date).toLocaleTimeString([], {
     hour: "numeric",
