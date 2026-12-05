@@ -9,7 +9,14 @@ import { SansProItalicText, SansProText } from "@/components/styled/SansProText"
 import { INPUT_FONT_SIZE, INPUT_LINE_HEIGHT, PROMPT_FONT_SIZE } from "@/components/forms/gratitude/ListForm";
 import { INPUT_BORDER_COLOR, TEXT_COLOR } from "@/constants/styles";
 import { SleepTimes } from "@/types/data";
-import { clockTimeToDate, formatClockTime, formatClockTime12, formatWeekdayDate } from "@/utils/time";
+import {
+  clockTimeToDate,
+  formatClockTime,
+  formatClockTime12,
+  formatDateKey,
+  formatLongDate,
+  formatWeekday,
+} from "@/utils/time";
 
 type Field = keyof SleepTimes;
 
@@ -21,8 +28,9 @@ const FIELDS: { name: Field, label: string, placeholder: string, defaultTime: st
 
 // Relative to the Gratitude prompt and input text.
 const DATE_FONT_SIZE = PROMPT_FONT_SIZE * 1.75;
+const LABEL_FONT_SIZE = PROMPT_FONT_SIZE * 0.8 * 1.75;
 const TIME_FONT_SIZE = INPUT_FONT_SIZE * 1.5;
-const TIME_LINE_HEIGHT = Math.round(INPUT_LINE_HEIGHT * 1.5);
+const TIME_LINE_HEIGHT = Math.round(INPUT_LINE_HEIGHT * 1.5 * 1.5);
 // The compact iOS picker has no font size setting; scale it to match.
 const PICKER_SCALE = 1.5;
 
@@ -55,9 +63,14 @@ export default function SleepForm({ values, onChange }: SleepFormProps) {
     });
   };
 
+  const today = new Date();
+
   return (
     <View style={styles.container}>
-      <SansProItalicText style={styles.date}>{formatWeekdayDate(new Date())}</SansProItalicText>
+      <View style={styles.dateBlock} accessible accessibilityRole="header">
+        <SansProItalicText style={styles.weekday}>{formatWeekday(today)}</SansProItalicText>
+        <SansProItalicText style={styles.date}>{formatLongDate(formatDateKey(today))}</SansProItalicText>
+      </View>
       {FIELDS.map(({ name, label, placeholder, defaultTime }) => {
         const time = values[name];
         return (
@@ -105,12 +118,20 @@ const styles = StyleSheet.create({
     // Doubles the space above SwipeFlow's swipe icon (its 20 gap + 24 margin).
     marginBottom: 44,
   },
-  date: {
+  dateBlock: {
+    alignItems: "center",
+    // With the first field's marginTop: 80, twice the original 40.
+    marginBottom: 60,
+  },
+  weekday: {
     fontSize: DATE_FONT_SIZE,
     lineHeight: Math.round(DATE_FONT_SIZE * 1.25),
     textAlign: "center",
-    // With the first field's marginTop: 80, twice the original 40.
-    marginBottom: 60,
+  },
+  date: {
+    fontSize: DATE_FONT_SIZE * 0.8,
+    lineHeight: Math.round(DATE_FONT_SIZE * 0.8 * 1.25),
+    textAlign: "center",
   },
   field: {
     alignSelf: "stretch",
@@ -118,12 +139,13 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   label: {
-    fontSize: PROMPT_FONT_SIZE * 0.8,
+    fontSize: LABEL_FONT_SIZE,
+    lineHeight: Math.round(LABEL_FONT_SIZE * 1.25),
     opacity: 0.8,
     textAlign: "center",
   },
   timeButton: {
-    minWidth: 160,
+    minWidth: 120,
     paddingVertical: 6,
     borderBottomWidth: 2,
     alignItems: "center",
