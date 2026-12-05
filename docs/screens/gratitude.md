@@ -56,7 +56,7 @@ Below each step is a `gesture-swipe-up` icon at 50% opacity. Done has no icon: `
 ## Data model and saving
 
 - **Storage key:** `DataKeys.DailyEntriesData`, whose value is still `thoughts-data` so data saved before the rename keeps loading.
-- **Shape:** `DailyEntries = Record<"YYYY-MM-DD", DailyEntry>`, where `DailyEntry` is `{ date, gratitude?, great?, affirmation?, journal? }` (`types/data.ts`). The day key comes from `utils/time.getDate()`.
+- **Shape:** `DailyEntries = Record<"YYYY-MM-DD", DailyEntry>`, where `DailyEntry` is `{ date, gratitude?, great?, affirmation?, journal?, sleep? }` (`types/data.ts`; `sleep` comes from the Journal tab, see [journal.md](journal.md)). The day key comes from `utils/time.getDate()`.
 - **Updates:** `saveGratitude`, `saveTodayGreat`, `saveAffirmation` and `saveJournal` all go through `saveField`, which sets one field of today's entry. It ignores calls made before the load finishes, so empty initial state can't overwrite stored data.
 - **Blank values:** values are trimmed. Blank text, or a list whose answers are all blank, removes that field from today's entry, so a skipped step doesn't put a dot on the calendar.
 - **Writing:** any change to `entries` schedules a single write of the whole object, 300ms later. The write is also blocked until loading is done.

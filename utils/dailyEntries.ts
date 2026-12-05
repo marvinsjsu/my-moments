@@ -1,5 +1,5 @@
 import { FlowSteps } from "@/constants";
-import { DailyEntries, DailyEntry, GratitudeFormData, TodayGreatFormData } from "@/types/data";
+import { DailyEntries, DailyEntry, GratitudeFormData, SleepTimes, TodayGreatFormData } from "@/types/data";
 import { formatLongDate } from "@/utils/time";
 
 // The order each tab's steps are swiped through: up moves forward, down back.
@@ -12,6 +12,7 @@ export const GRATITUDE_STEPS: readonly FlowSteps[] = [
 ];
 
 export const JOURNAL_STEPS: readonly FlowSteps[] = [
+  FlowSteps.Sleep,
   FlowSteps.Journal,
   FlowSteps.Calendar,
 ];
@@ -28,9 +29,13 @@ export const getInitialGratitudeStep = (today?: DailyEntry): FlowSteps => {
   return FlowSteps.Start;
 };
 
-// Journal opens on the calendar once today's journal is saved.
-export const getInitialJournalStep = (today?: DailyEntry): FlowSteps =>
-  today?.journal ? FlowSteps.Calendar : FlowSteps.Journal;
+// Journal resumes after the last step saved today: the calendar once the
+// journal is saved, the journal once the sleep times are, else the sleep step.
+export const getInitialJournalStep = (today?: DailyEntry): FlowSteps => {
+  if (today?.journal) return FlowSteps.Calendar;
+  if (today?.sleep) return FlowSteps.Journal;
+  return FlowSteps.Sleep;
+};
 
 // The step one place away from `step` in `order`, or null past either end.
 export const getAdjacentStep = <S>(order: readonly S[], step: S, direction: 1 | -1): S | null => {
@@ -49,6 +54,12 @@ export const normalizeList = <T extends Record<string, string>>(data: T): T | un
 };
 
 export const normalizeText = (text: string): string | undefined => text.trim() || undefined;
+
+// Drops unset times; returns undefined when neither is set.
+export const normalizeSleep = ({ bedtime, wakeTime }: SleepTimes): SleepTimes | undefined => {
+  if (!bedtime && !wakeTime) return undefined;
+  return { ...(bedtime && { bedtime }), ...(wakeTime && { wakeTime }) };
+};
 
 // One gratitude answer or affirmation from an earlier day, shown on the Done step.
 export type PastMemory = {
@@ -95,4 +106,4 @@ export const getCelebrationKind = (hasPastMemories: boolean, seenConfetti: boole
 
 // Whether a day has anything written, for the calendar's dots.
 export const hasContent = (entry?: DailyEntry): boolean =>
-  !!entry && !!(entry.gratitude || entry.great || entry.affirmation || entry.journal);
+  !!entry && !!(entry.gratitude || entry.great || entry.affirmation || entry.journal || entry.sleep);

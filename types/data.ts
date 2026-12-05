@@ -36,12 +36,20 @@ export type DailyQuoteItem = {
 // One entry per day, stored in an object keyed by the day key (YYYY-MM-DD).
 // Filled in from the Gratitude tab (gratitude, great, affirmation) and the
 // Journal tab (journal).
+// Last night's bedtime and this morning's wake time, each "HH:MM" (24-hour,
+// local). Either may be missing if the user only set one.
+export type SleepTimes = {
+  bedtime?: string,
+  wakeTime?: string,
+};
+
 export type DailyEntry = {
   date: string,
   gratitude?: GratitudeFormData,
   great?: TodayGreatFormData,
   affirmation?: string,
   journal?: string,
+  sleep?: SleepTimes,
 };
 
 export type DailyEntries = Record<string, DailyEntry>;

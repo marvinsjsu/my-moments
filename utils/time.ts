@@ -48,6 +48,34 @@ export const formatLongDate = (dateKey: string) => {
   return `${MONTH_NAMES[month - 1]} ${day}, ${year}`;
 };
 
+const WEEKDAY_NAMES = [
+  "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+];
+
+// "Saturday, Dec 5, 2026", locale-independent like formatLongDate.
+export const formatWeekdayDate = (date: Date) => {
+  const month = MONTH_NAMES[date.getMonth()].slice(0, 3);
+  return `${WEEKDAY_NAMES[date.getDay()]}, ${month} ${date.getDate()}, ${date.getFullYear()}`;
+};
+
+// A Date's local time as "HH:MM" (24-hour), the stored form of sleep times.
+export const formatClockTime = (date: Date) => `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+
+// "HH:MM" → a Date on `base`'s day at that local time, for seeding a picker.
+export const clockTimeToDate = (time: string, base: Date = new Date()) => {
+  const [ hours, minutes ] = time.split(":").map(Number);
+  const date = new Date(base);
+  date.setHours(hours, minutes, 0, 0);
+  return date;
+};
+
+// "22:05" → "10:05 PM", "00:30" → "12:30 AM".
+export const formatClockTime12 = (time: string) => {
+  const [ hours, minutes ] = time.split(":").map(Number);
+  const suffix = hours < 12 ? "AM" : "PM";
+  return `${hours % 12 || 12}:${pad2(minutes)} ${suffix}`;
+};
+
 export const getDate = () => {
   return formatDateKey(new Date());
 };

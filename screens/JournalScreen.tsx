@@ -4,9 +4,10 @@ import GradientBackground from "@/components/styled/GradientBackground";
 import JournalCalendar from "@/components/styled/JournalCalendar";
 import SwipeFlow from "@/components/styled/SwipeFlow";
 import JournalForm from "@/components/forms/journal/JournalForm";
+import SleepForm from "@/components/forms/journal/SleepForm";
 import { useDailyEntries } from "@/context/DailyEntriesContext";
 import { FlowSteps } from "@/constants";
-import { DailyEntry } from "@/types/data";
+import { DailyEntry, SleepTimes } from "@/types/data";
 import { JOURNAL_STEPS, getInitialJournalStep } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
 
@@ -22,17 +23,21 @@ export default function JournalScreen() {
 }
 
 function JournalFlow({ today }: { today?: DailyEntry }) {
-  const { entries, saveJournal } = useDailyEntries();
-  // Today's journal as typed, prefilled from what is saved; persisted when the
-  // user swipes up to the calendar.
+  const { entries, saveJournal, saveSleep } = useDailyEntries();
+  // Today's values as entered, prefilled from what is saved; each step is
+  // persisted when the user swipes up past it.
+  const [ sleepDraft, setSleepDraft ] = useState<SleepTimes>(() => today?.sleep ?? {});
   const [ journalDraft, setJournalDraft ] = useState(() => today?.journal ?? "");
 
   const onLeaveForward = (step: FlowSteps) => {
+    if (step === FlowSteps.Sleep) saveSleep(sleepDraft);
     if (step === FlowSteps.Journal) saveJournal(journalDraft);
   };
 
   const renderStep = (step: FlowSteps) => {
     switch (step) {
+      case FlowSteps.Sleep:
+        return <SleepForm values={sleepDraft} onChange={setSleepDraft} />;
       case FlowSteps.Journal:
         return <JournalForm value={journalDraft} onChange={setJournalDraft} />;
       case FlowSteps.Calendar:

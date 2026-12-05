@@ -8,13 +8,14 @@ import React, {
 } from "react";
 
 import { getDailyEntries, saveDailyEntries } from "@/storage/dailyEntries";
-import { normalizeList, normalizeText } from "@/utils/dailyEntries";
+import { normalizeList, normalizeSleep, normalizeText } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
 
 import {
   DailyEntries,
   DailyEntry,
   GratitudeFormData,
+  SleepTimes,
   TodayGreatFormData,
 } from "@/types/data";
 
@@ -27,6 +28,7 @@ type DailyEntriesContextValue = {
   saveTodayGreat: (data: TodayGreatFormData) => void,
   saveAffirmation: (text: string) => void,
   saveJournal: (text: string) => void,
+  saveSleep: (times: SleepTimes) => void,
 };
 
 type EntryField = Exclude<keyof DailyEntry, "date">;
@@ -93,6 +95,7 @@ export function DailyEntriesProvider({ children }: { children: React.ReactNode }
       saveTodayGreat: (data: TodayGreatFormData) => saveField("great", normalizeList(data)),
       saveAffirmation: (text: string) => saveField("affirmation", normalizeText(text)),
       saveJournal: (text: string) => saveField("journal", normalizeText(text)),
+      saveSleep: (times: SleepTimes) => saveField("sleep", normalizeSleep(times)),
     }),
     [entries, isLoaded, saveField]
   );
