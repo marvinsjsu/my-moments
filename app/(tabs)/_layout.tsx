@@ -1,12 +1,21 @@
 import { Tabs } from "expo-router/js-tabs";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { CHROME_COLOR, PRIMARY_YELLOW, SECONDARY_YELLOW } from "@/constants/styles";
+
 // The tab bar hands icons a color typed as React Native's internal ColorValue,
 // which @expo/vector-icons' prop type rejects. At runtime it is a plain string,
 // hence the `color as string` casts below.
 export default function TabLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: { backgroundColor: CHROME_COLOR, borderTopColor: CHROME_COLOR },
+        tabBarActiveTintColor: PRIMARY_YELLOW,
+        tabBarInactiveTintColor: SECONDARY_YELLOW,
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{

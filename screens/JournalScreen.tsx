@@ -19,7 +19,7 @@ import { ThoughtsProvider, useThoughts } from "../context/ThoughtsContext";
 import { GratitudeFormData, JournalFormData, ThoughtEntry } from "../types/data";
 
 import { JournalSteps } from "../constants";
-import useThemeColors from "../hooks/useThemeColors";
+import GradientBackground from "../components/styled/GradientBackground";
 import { getDate } from "../utils/time";
 
 const TRANSITION_MS = 200;
@@ -34,7 +34,6 @@ export const getInitialStep = (today?: ThoughtEntry): JournalSteps => {
 };
 
 function ThoughtsFlow() {
-  const colors = useThemeColors();
   const { entries, isLoaded, saveGratitude, saveJournal } = useThoughts();
   const [ step, setStep ] = useState<JournalSteps | null>(null);
 
@@ -99,19 +98,21 @@ function ThoughtsFlow() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
+    <GradientBackground>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <Animated.View style={{ opacity, transform: [{ translateX }] }}>
-          {renderStep()}
-        </Animated.View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Animated.View style={{ opacity, transform: [{ translateX }] }}>
+            {renderStep()}
+          </Animated.View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </GradientBackground>
   );
 }
 

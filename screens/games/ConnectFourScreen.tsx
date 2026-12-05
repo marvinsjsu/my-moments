@@ -13,7 +13,8 @@ import {
   getConnectFourWinner,
   getDropRow,
 } from "@/utils/games";
-import { PRIMARY_GRAY, PRIMARY_YELLOW } from "@/constants/styles";
+import GradientBackground from "@/components/styled/GradientBackground";
+import { CHROME_COLOR, PRIMARY_YELLOW } from "@/constants/styles";
 
 const BOARD_PADDING = 8;
 const BOARD_WIDTH = Dimensions.get("window").width * 0.94;
@@ -62,7 +63,7 @@ export default function ConnectFourScreen() {
       : `${activePlayer}'s turn`;
 
   return (
-    <View style={styles.container}>
+    <GradientBackground style={styles.container}>
       <Stack.Screen options={{ title: "connect-four", headerRight: () => <HistoryButton game="connect-four" /> }} />
       <View style={styles.banner}>
         {!isOver && <View style={[styles.chip, { backgroundColor: activePlayer }]} />}
@@ -100,7 +101,7 @@ export default function ConnectFourScreen() {
       <View style={styles.controls}>
         <ResetButton onPress={handlePressRestart} disabled={!isOver} />
       </View>
-    </View>
+    </GradientBackground>
   );
 }
 
@@ -110,7 +111,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 32,
-    backgroundColor: PRIMARY_GRAY,
   },
   banner: {
     flexDirection: "row",
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     height: CELL_SIZE,
     borderRadius: CELL_SIZE / 2,
     borderWidth: 2,
-    borderColor: PRIMARY_GRAY,
+    borderColor: CHROME_COLOR,
     backgroundColor: "white",
   },
   winningCell: {

@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 
 import { GamesProvider } from "@/context/GamesContext";
-import { PRIMARY_GRAY, PRIMARY_YELLOW } from "@/constants/styles";
+import { CHROME_COLOR, PRIMARY_YELLOW } from "@/constants/styles";
 
 // One provider for every game, so they share a single match history.
 export default function GamesLayout() {
@@ -9,7 +9,7 @@ export default function GamesLayout() {
     <GamesProvider>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: PRIMARY_GRAY },
+          headerStyle: { backgroundColor: CHROME_COLOR },
           headerTintColor: PRIMARY_YELLOW,
           headerTitleStyle: { color: PRIMARY_YELLOW, fontSize: 18 },
           headerShadowVisible: false,
