@@ -1,13 +1,14 @@
 import React, { useState, useEffect} from "react";
-import { Vibration } from "react-native";
-import { Flex, Center, HStack, Heading, Text, Button, Icon, IconButton, VStack, Container, Spacer } from "native-base";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 import { useCountdown } from "../../hooks/useCountdown";
+import useThemeColors from "../../hooks/useThemeColors";
 
 import { countdownDisplay } from "../../utils/time";
 import { addFocusItem } from "../../storage/focus";
+import { PURPLE } from "../../constants/styles";
 
 const DEFAULT_DURATION = 25 * 60;
 const KEEP_AWAKE_TAG = "focus-countdown";
@@ -25,6 +26,7 @@ type FocusCountdownProp = {
 };
 
 export default function FocusCountdown({ activity, onDone }: FocusCountdownProp) {
+  const colors = useThemeColors();
   const [{ countDown, isStarted, isPaused }, { start, pause, reset }] = useCountdown(DEFAULT_DURATION);
   const [ selectedDuration, setSelectedDuration ] = useState<number>(DEFAULT_DURATION);
 
@@ -58,61 +60,107 @@ export default function FocusCountdown({ activity, onDone }: FocusCountdownProp)
   }, [activity, countDown, isStarted]);
 
   const displayOptionBtns = () => Object.entries(DURATIONS).map(([key, value]: [string, number]) => (
-    <Button
+    <Pressable
       key={key}
-      width="50"
-      height="50"
-      borderRadius="50%"
+      accessibilityRole="button"
+      accessibilityLabel={`${key} minutes`}
+      style={styles.optionButton}
       onPress={() => {
         setSelectedDuration(value);
         start(value);
       }}
-      backgroundColor="purple.500"
     >
-      <Flex direction="row" justifyContent="center" alignItems="center">
-        <Text fontSize={20} fontWeight="bold" color="white">
-          {key}
-        </Text>
-      </Flex>
-    </Button>
+      <Text style={styles.optionText}>{key}</Text>
+    </Pressable>
   ));
 
   return (
-    <Flex width="100%"  flex={1}>
-      <VStack space={20} justifyContent="center" alignItems="center"  flex={1} width="100%">
-        <Center>
-          <VStack space={1} marginBottom={10}>
-            <Text fontSize="3xl" color="purple.800" textAlign="left">{activity}</Text>
-          </VStack>          
-          <Heading fontSize={100} marginBottom={20}>{countdownDisplay(countDown)}</Heading>
-          <Flex justifyContent="center" alignItems="center" width="100%">
-            <IconButton
-              icon={
-                <Icon
-                name={isPaused ? "play" : "pause"}
-                  marginLeft={isPaused ? 3 : 1}
-                  as={FontAwesome5}
-                  color="white"
-                  size="4xl"
-                />
-              }
+    <View style={styles.container}>
+      <View style={styles.column}>
+        <View style={styles.center}>
+          <Text style={styles.activity}>{activity}</Text>
+          <Text style={[styles.countdown, { color: colors.text }]}>
+            {countdownDisplay(countDown)}
+          </Text>
+          <View style={styles.playRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={isPaused ? "Resume" : "Pause"}
+              style={styles.playButton}
               onPress={() => isPaused ? start() : pause()}
-              backgroundColor="purple.800"
-              justifyContent="center"
-              alignItems="center"
-              borderRadius="100%"
-              height={100}
-              width={100}
-            />
-          </Flex>
-        </Center>
-        <HStack space={5}>
+            >
+              <FontAwesome5
+                name={isPaused ? "play" : "pause"}
+                size={48}
+                color="white"
+                style={{ marginLeft: isPaused ? 12 : 4 }}
+              />
+            </Pressable>
+          </View>
+        </View>
+        <View style={styles.options}>
           {displayOptionBtns()}
-        </HStack>
-      </VStack>
-    </Flex>
+        </View>
+      </View>
+    </View>
   );
 }
 
-
-
+const styles = StyleSheet.create({
+  container: {
+    width: "100%",
+    flex: 1,
+  },
+  column: {
+    flex: 1,
+    width: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 80,
+  },
+  center: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  activity: {
+    color: PURPLE[800],
+    fontSize: 30,
+    textAlign: "left",
+    marginBottom: 40,
+  },
+  countdown: {
+    fontSize: 100,
+    fontWeight: "bold",
+    marginBottom: 80,
+  },
+  playRow: {
+    width: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  playButton: {
+    height: 100,
+    width: 100,
+    borderRadius: 50,
+    backgroundColor: PURPLE[800],
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  options: {
+    flexDirection: "row",
+    gap: 20,
+  },
+  optionButton: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: PURPLE[500],
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  optionText: {
+    color: "white",
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+});

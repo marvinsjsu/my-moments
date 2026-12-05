@@ -1,14 +1,15 @@
 import React, { useState } from "react";
-import { Vibration } from "react-native";
-import { Flex, IconButton, Icon } from "native-base";
+import { StyleSheet, Vibration, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import Modal from "../../components/styled/Modal";
+import IconButton from "../buttons/IconButton";
 import NextButton from "../buttons/ControlButton";
 import SuccessImage from "../styled/SuccessImage";
 import FocusCountdown from "../styled/FocusCountdown";
 
 import { clearFocusEntries } from "../../storage/focus";
+import { PURPLE } from "../../constants/styles";
 
 const ONE_SECOND_IN_MS = 1000;
 
@@ -38,10 +39,7 @@ export default function FocusModal({
   return (
     <Modal
       openComponent={({ onPress: onModalPress }) => (
-        <Flex
-          direction="row"
-          justifyContent="flex-end"
-        >
+        <View style={styles.buttonRow}>
           <NextButton
             onPress={async () => {
               setIsDone(false);
@@ -51,19 +49,20 @@ export default function FocusModal({
             }}
             disabled={activity === ""}
           />
-        </Flex>
+        </View>
       )}
       closeComponent={({ onPress }) => (
         <IconButton
+          accessibilityLabel="Close"
           onPress={() => {
             onPress();
             backButtonCallback();
           }}
-          icon={<Icon as={Ionicons} name="close" size="5xl" color="purple.500"/>}
+          icon={<Ionicons name="close" size={64} color={PURPLE[500]} />}
         />
       )}
     >
-      <Flex flex={1} width="100%" justifyContent="center" alignItems="center">
+      <View style={styles.content}>
         {isDone ? (
           <SuccessImage />
         ) : (
@@ -75,7 +74,20 @@ export default function FocusModal({
             }}
           />
         )}
-      </Flex>
+      </View>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  buttonRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+  },
+  content: {
+    flex: 1,
+    width: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});

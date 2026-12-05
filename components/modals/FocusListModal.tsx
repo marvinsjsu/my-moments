@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { Heading, Center, VStack, Text, Flex, IconButton, Icon, FlatList } from "native-base";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
 import Modal from "../../components/styled/Modal";
+import IconButton from "../buttons/IconButton";
 
 import { getFocusEntries } from "../../storage/focus";
 import { secondsToMinutes } from "../../utils/time";
+import { PURPLE } from "../../constants/styles";
 
 import { FocusItem } from "../../types/data";
 
@@ -31,55 +34,91 @@ export default function FocusListModal() {
   return (
     <Modal
       openComponent={({ onPress }) => (
-        <Flex
-          direction="row"
-          justifyContent="flex-end"
-        >
+        <View style={styles.buttonRow}>
           <IconButton
-            icon={<Icon as={Ionicons} name="list" size="3xl" color="white" />}
+            accessibilityLabel="Focus history"
+            icon={<Ionicons name="list" size={40} color="white" />}
             onPress={() => {
               onPress();
               setCurrentTime();
             }}
           />
-        </Flex>
+        </View>
       )}
       closeComponent={({ onPress }) => (
         <IconButton
+          accessibilityLabel="Close"
           onPress={onPress}
-          icon={<Icon as={Ionicons} name="close" size="5xl" color="purple.500" />}
+          icon={<Ionicons name="close" size={64} color={PURPLE[500]} />}
         />
-      )}  
+      )}
     >
-      <Flex flex={1} justifyContent="center" alignItems="center" safeArea>
+      <SafeAreaView style={styles.content}>
         {focusItems.length > 0 ? (
-          <VStack flex={1} space={4} justifyContent="flex-end">
-            <Heading color="purple.800" fontSize={24} marginBottom={4}>I've focused on ...</Heading>
-            <FlatList w="100%" mb="4"
+          <View style={styles.list}>
+            <Text style={styles.heading}>I've focused on ...</Text>
+            <FlatList
+              style={styles.flatList}
               data={focusItems}
-              renderItem={({ item, index }) => (
-                <Text
-                  key={`${item.activity}${index}`}
-                  color="purple.800"
-                  textAlign="left"
-                  fontSize={30}
-                  lineHeight={40}
-                  marginBottom={7}
-                >
-                    {item.activity} for {secondsToMinutes(item.duration)[1]} mins
+              keyExtractor={(item, index) => `${item.activity}${index}`}
+              renderItem={({ item }) => (
+                <Text style={styles.item}>
+                  {item.activity} for {secondsToMinutes(item.duration)[1]} mins
                 </Text>
               )}
             />
-          </VStack>
+          </View>
         ) : (
-          <Center>
-            <Heading fontSize={40} color="purple.800">
+          <View style={styles.empty}>
+            <Text style={styles.emptyHeading}>
               I have not focused on anything with MyMoments yet ...
-            </Heading>
-          </Center>
+            </Text>
+          </View>
         )}
-      </Flex>
+      </SafeAreaView>
     </Modal>
   );
 }
 
+const styles = StyleSheet.create({
+  buttonRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+  },
+  content: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  list: {
+    flex: 1,
+    justifyContent: "flex-end",
+    gap: 16,
+  },
+  heading: {
+    color: PURPLE[800],
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 16,
+  },
+  flatList: {
+    width: "100%",
+    marginBottom: 16,
+  },
+  item: {
+    color: PURPLE[800],
+    textAlign: "left",
+    fontSize: 30,
+    lineHeight: 40,
+    marginBottom: 28,
+  },
+  empty: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyHeading: {
+    color: PURPLE[800],
+    fontSize: 40,
+    fontWeight: "bold",
+  },
+});

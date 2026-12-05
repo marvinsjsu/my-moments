@@ -1,17 +1,27 @@
 import React from "react";
-import { Center, Image, Heading } from "native-base";
+import { Image, StyleSheet, View } from "react-native";
 
 export default function SuccessImage() {
   return (
-    <Center>
+    <View style={styles.container}>
       <Image
         // TODO: source needs to be dynamic/random
-        fallbackSource={require("../../assets/defaults/success-marshawn-lynch.gif")}
         source={require("../../assets/defaults/success-marshawn-lynch.gif")}
-        alt="Celebrate a successful moment of focus!"
-        height="80%"
-        width={500}
+        accessibilityLabel="Celebrate a successful moment of focus!"
+        resizeMode="contain"
+        style={styles.image}
       />
-    </Center>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  image: {
+    height: "80%",
+    width: 500,
+  },
+});

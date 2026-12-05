@@ -1,4 +1,20 @@
 
+// Theme constants shared with the sibling MyMoment app.
+export const PRIMARY_GRAY = "rgba(37, 41, 46, 1)";
+export const PRIMARY_YELLOW = "rgba(255, 211, 61, 1)";
+export const SECONDARY_YELLOW = "rgba(255, 211, 61, .5)";
+
+// Purple palette used by the Focus UI (same values NativeBase provided).
+export const PURPLE = {
+  300: "#d8b4fe",
+  500: "#a855f7",
+  600: "#9333ea",
+  700: "#7e22ce",
+  800: "#6b21a8",
+  violet800: "#5b21b6",
+  pressed: "rgba(147, 51, 234, 0.2)",
+};
+
 export const STYLES = {
   borderRadius: 10,
 };

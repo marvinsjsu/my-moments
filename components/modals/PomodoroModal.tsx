@@ -1,77 +1,104 @@
 import React from "react";
-import { Flex, Heading, Text, IconButton, Icon, VStack, Center, ScrollView } from "native-base";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
 import Modal from "../styled/Modal";
+import IconButton from "../buttons/IconButton";
+import { PURPLE } from "../../constants/styles";
 
 export default function PomodoroModal() {
   return (
     <Modal
       openComponent={({ onPress }) => (
-        <Flex
-          direction="row"
-          justifyContent="flex-end"
-        >
+        <View style={styles.buttonRow}>
           <IconButton
-            icon={<Icon as={Ionicons} name="ios-information-circle-outline" size="3xl" color="white"/>}
+            accessibilityLabel="About the Pomodoro technique"
+            icon={<Ionicons name="information-circle-outline" size={40} color="white" />}
             onPress={onPress}
           />
-        </Flex>
+        </View>
       )}
       closeComponent={({ onPress }) => (
         <IconButton
-          icon={<Icon as={Ionicons} name="close" size="5xl" color="purple.500"/>}
+          accessibilityLabel="Close"
+          icon={<Ionicons name="close" size={64} color={PURPLE[500]} />}
           onPress={onPress}
         />
-      )}    
+      )}
     >
-      <Flex flex={1} justifyContent="center" alignItems="center" safeArea>
-        <Center>
-          <VStack space={4}>
-            <ScrollView w="100%" h="100">
-              <VStack space={4}>
-                <Heading fontSize={28} color="purple.800" paddingTop={4} paddingBottom={4}>
-                  Steps
-                </Heading>
-                <Text fontSize={20} fontWeight="bold" color="purple.700">
-                  1. choose and set a task to focus on
-                </Text>
-                <Text fontSize={20} fontWeight="bold" color="purple.700">
-                  2. start the timer (default is 25 mins)
-                </Text>
-                <Text fontSize={20} fontWeight="bold" color="purple.700">
-                  3. work on the task until the timer rings
-                </Text>
-                <Text fontSize={20} fontWeight="bold" color="purple.700">
-                  4. take a short break (~5 mins)
-                </Text>
-                <Text fontSize={20} fontWeight="bold" color="purple.700">
-                  Every 4 Pomodoros take a longer break (~10 - 15 mins).
-                </Text>
-                <Heading fontSize={28} color="purple.800" paddingTop={4} paddingBottom={4}>
-                  Pomodoro Principle
-                </Heading>
-                <Text fontSize={20} color="purple.700">
-                  Invented in the early 1990s by developer, entrepreneur, and author
-                  Francesco Cirillo, The Pomodoro Technique was named after the
-                  tomato-shaped timer he used to track his work as a university
-                  student.
-                </Text>
-                <Text fontSize={20} color="purple.700">
-                  The Pomodoro methodology is simple: When faced with any large task
-                  or series of tasks, break the work down into short, timed intervals
-                  (called “Pomodoros”) that are spaced out by short breaks. This
-                  trains your brain to focus for short periods and helps you
-                  stay on top of constantly refilling inboxes and deadlines.
-                  Like brain training games that were popular in the early
-                  1990s, over time this technique can help to improve
-                  attention span and concentration. 
-                </Text>
-              </VStack>
-            </ScrollView>
-          </VStack>
-        </Center>
-      </Flex>
+      <SafeAreaView style={styles.content}>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+          <Text style={styles.heading}>Steps</Text>
+          <Text style={styles.step}>
+            1. choose and set a task to focus on
+          </Text>
+          <Text style={styles.step}>
+            2. start the timer (default is 25 mins)
+          </Text>
+          <Text style={styles.step}>
+            3. work on the task until the timer rings
+          </Text>
+          <Text style={styles.step}>
+            4. take a short break (~5 mins)
+          </Text>
+          <Text style={styles.step}>
+            Every 4 Pomodoros take a longer break (~10 - 15 mins).
+          </Text>
+          <Text style={styles.heading}>Pomodoro Principle</Text>
+          <Text style={styles.body}>
+            Invented in the early 1990s by developer, entrepreneur, and author
+            Francesco Cirillo, The Pomodoro Technique was named after the
+            tomato-shaped timer he used to track his work as a university
+            student.
+          </Text>
+          <Text style={styles.body}>
+            The Pomodoro methodology is simple: When faced with any large task
+            or series of tasks, break the work down into short, timed intervals
+            (called “Pomodoros”) that are spaced out by short breaks. This
+            trains your brain to focus for short periods and helps you
+            stay on top of constantly refilling inboxes and deadlines.
+            Like brain training games that were popular in the early
+            1990s, over time this technique can help to improve
+            attention span and concentration.
+          </Text>
+        </ScrollView>
+      </SafeAreaView>
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  buttonRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+  },
+  content: {
+    flex: 1,
+    width: "100%",
+  },
+  scroll: {
+    flex: 1,
+    width: "100%",
+  },
+  scrollContent: {
+    gap: 16,
+    paddingVertical: 16,
+  },
+  heading: {
+    color: PURPLE[800],
+    fontSize: 28,
+    fontWeight: "bold",
+    paddingTop: 16,
+    paddingBottom: 16,
+  },
+  step: {
+    color: PURPLE[700],
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+  body: {
+    color: PURPLE[700],
+    fontSize: 20,
+  },
+});

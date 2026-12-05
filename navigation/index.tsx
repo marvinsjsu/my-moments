@@ -9,8 +9,6 @@ import { MaterialIcons } from '@expo/vector-icons';
 import FocusScreen from "../screens/FocusScreen";
 import JournalScreen from "../screens/JournalScreen";
 
-import { COLORS } from "../theme/colors";
-
 const defaultScreenOptions = {
   headerShown: false,
   // unmountOnBlur: true, // allow screens to be destroyed when inactive

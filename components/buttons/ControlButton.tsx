@@ -1,7 +1,9 @@
 
 import React from "react";
 import { AntDesign } from '@expo/vector-icons';
-import { IconButton, Icon } from "native-base";
+
+import IconButton from "./IconButton";
+import { PURPLE } from "../../constants/styles";
 
 type NextButtonProps = {
   onPress: () => void,
@@ -9,30 +11,18 @@ type NextButtonProps = {
 };
 
 export default function NextButton({ onPress, disabled = false }: NextButtonProps) {
-  const IconComponent = <Icon as={AntDesign} name="arrowright" />;
   return (
     <IconButton
-      icon={IconComponent}
-      borderRadius="full"
+      accessibilityLabel="Next"
       disabled={disabled}
       onPress={onPress}
-      _disabled={{
-        _icon: {
-          color: "purple.500",
-        }
-      }}
-      _icon={{
-        color: "white",
-        size: "md"
-      }}
-      _pressed={{
-        bg: "purple.600:alpha.20",
-      }}
-      _ios={{
-        _icon: {
-          size: "2xl"
-        },
-      }}
+      icon={
+        <AntDesign
+          name="arrow-right"
+          size={36}
+          color={disabled ? PURPLE[500] : "white"}
+        />
+      }
     />
   );
 }
