@@ -29,16 +29,16 @@ The steps come from `GRATITUDE_STEPS` in `utils/dailyEntries.ts`: `Start → Gra
    - "today great" or affirmation saved → Affirmation
    - gratitude saved → Great
    - nothing saved → Start
-2. **Start:** `<DailyQuote />`. The quote (45pt) and author (20pt, italic, no leading dash) are centered, with a small underlined "Inspirational quotes provided by ZenQuotes API" link under quotes that came from ZenQuotes. The gap from the quote to the swipe-up icon is 96px (1.5× the 64px the other steps get), via `DailyQuote`'s bottom margin. While the quote loads, `PlantLoader` shows a seedling growing out of a pot on a loop.
-3. **Gratitude:** "I am grateful for ..." (italic, 1.5× the base 14pt size) and three multiline inputs. Any may be left blank.
+2. **Start:** `<DailyQuote />`. The quote (45pt bold italic, 71pt line height, no quotation marks) and author (20pt, upright, no leading dash, 14px below the quote) are centered, with a small underlined "Inspirational quotes provided by ZenQuotes API" link under quotes that came from ZenQuotes. The gap from the quote to the swipe-up icon is 96px (1.5× the 64px the other steps get), via `DailyQuote`'s bottom margin. While the quote loads, `PlantLoader` shows a seedling growing out of a pot on a loop.
+3. **Gratitude:** "I am grateful for ..." (italic, 1.5× the base 14pt size) and three multiline inputs. Any may be left blank. Each input is numbered ("1.", "2.", "3."); the numbers are labels drawn where a placeholder would sit, so they stay visible while typing, and the text starts after them. Typed text is 1.75× the base size (24.5pt) with a 37pt line height (1.5× the font size); `INPUT_FONT_SIZE` and `INPUT_LINE_HEIGHT` in `ListForm.tsx`.
 4. **Great:** "What would make today great?" in the same style, with three inputs.
-5. **Affirmation:** "Daily Affirmation" in the same style, with one input.
+5. **Affirmation:** "Daily Affirmation" in the same style, with one input (same text size, "I am ..." placeholder).
 6. **Done:** `GratitudeCelebration`, reached only by swiping up past the affirmation. The swipe decides what it shows from the days *before* today (`getPastMemories`: every non-blank gratitude answer and affirmation):
    - **No earlier day has any (the user's first day):** "Your first day of gratitude!" while `Confetti` falls over the whole screen. The confetti is rendered by `GratitudeFlow` outside `SwipeFlow`, so the scroll view doesn't clip it; it ignores touches and is hidden from VoiceOver.
    - **Otherwise:** `PlantLoader once` grows the plant a single time and leaves it grown, above one random past memory: "On December 3, 2026, I was grateful for {answer}" or "On December 3, 2026, {affirmation}".
    Each swipe up past the affirmation picks again (and replays the confetti on the first day). Swiping down returns to the affirmation. Reopening the tab still resumes on Affirmation, so the celebration only plays on a swipe.
 
-Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-down` on the last step (Done). There are no Continue or Submit buttons.
+Below each step is a `gesture-swipe-up` icon at 50% opacity. Done has no icon: `GratitudeFlow` passes `showLastStepHint={false}` to `SwipeFlow` (Journal keeps its swipe-down icon on the Calendar). There are no Continue or Submit buttons.
 
 **Drafts and saving:** `GratitudeFlow` holds the form values, prefilled from today's saved entry. Each step saves when you swipe up past it; going back with a swipe down keeps what was typed but doesn't save it. The affirmation also saves as you type (the context batches writes), so it isn't lost if you leave without swiping.
 
@@ -74,7 +74,7 @@ Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-d
 - [ ] **Swiping on a focused multiline input** may scroll the text inside it instead of changing step; swiping on the label or empty space always works.
 - [ ] **List inputs don't capitalize:** they set `autoCapitalize="none"`.
 - [ ] **Brief plant flash:** when the quote is already cached, the plant shows for a frame or two before the quote.
-- [ ] **The quote isn't italic:** its style asks for `sans3-italic`, but `SansProBoldText` overrides the font family. Use `SansProItalicText` if italic is wanted.
+- [x] **The quote isn't italic:** fixed; it uses `SansProItalicText`.
 - [ ] **Quotes pile up:** `journal-data` keeps every day's quote and is never pruned.
 - [x] **Dead code:** `JournalSteps.Save` went with the rename to `FlowSteps`. Still left: `JournalDataKeys.JournalEntries`, the `Screens` enum, `clearJournalEntries`, and commented-out code in `storage/journal.ts`.
 - [ ] **Inconsistent imports:** `DailyQuote` and `storage/journal.ts` still use relative imports, while newer code uses the `@/` alias.
@@ -82,6 +82,7 @@ Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-d
 ## Changelog
 
 - 2026-12-05: Doc created.
+- 2026-12-05: Quote italic without quotation marks, line height 1.25×; author upright with 1.75× the gap above it. Numbers on the list inputs stay visible as labels. Input text 1.75× larger with 1.5× line spacing. No swipe icon on Done (Trello rTYAYgxd).
 - 2026-12-05: Swipe up/down replaces the Continue and Submit buttons, with drag-to-fade transitions. Steps save on swipe up and may be left blank. Calendar → Journal goes back with prefilled values. Daily quote is 1.25× larger (Trello EJ874KMC).
 - 2026-12-05: Daily quote from ZenQuotes (with its credit), 1.5× larger, with 1.5× the gap to the swipe icon. New Done step after the affirmation: confetti on the user's first day, otherwise the plant grows above a random past gratitude or affirmation (Trello 4ZscQFQV).
 - 2026-12-05: Renamed from Thoughts to Gratitude, with a hand-heart tab icon. Centered quote with an italic author, plant animation while loading, swipe icons instead of text hints, italic 1.5× prompts, and new "What would make today great?" and Daily Affirmation steps. Journal and Calendar moved to the new Journal tab (Trello lgSBQK7P).

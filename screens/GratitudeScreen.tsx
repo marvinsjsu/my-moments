@@ -97,6 +97,7 @@ function GratitudeFlow({ today }: { today?: DailyEntry }) {
         initialStep={getInitialGratitudeStep(today)}
         renderStep={renderStep}
         onLeaveForward={onLeaveForward}
+        showLastStepHint={false}
       />
       {/* Over the whole screen, outside the step's scroll view, so nothing clips it. */}
       {celebration?.isFirstDay && <Confetti key={celebration.id} />}
