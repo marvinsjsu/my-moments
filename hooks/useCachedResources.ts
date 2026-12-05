@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import * as Font from "expo-font";
 
-import { initWorkouts } from "../storage/workout";
 import { startJournalInit } from "../storage/journal";
 import { migrateDateKeys } from "../storage/migrations";
 
@@ -17,7 +16,6 @@ export default function useCachedResources() {
           "sans3-italic": require("../assets/fonts/SourceSans3-BoldItalic.ttf"),
         });
         await migrateDateKeys();
-        await initWorkouts();
       } catch(error) {
         console.warn(error);
       } finally {
