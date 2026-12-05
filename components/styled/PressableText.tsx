@@ -1,8 +1,7 @@
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, PressableProps, StyleSheet } from "react-native";
 
 import { SansProText } from "./SansProText";
 
-import { PressableProps } from "react-native/types";
 
 type TextProps = {
   text: string,

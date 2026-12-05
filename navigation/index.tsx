@@ -24,7 +24,7 @@ const defaultScreenOptions = {
 const Stack = createNativeStackNavigator();
 
 type NavigationProps = {
-  colorScheme: ColorSchemeName,
+  colorScheme: ColorSchemeName | null | undefined,
 };
 
 function RootNavigator({ colorScheme }: NavigationProps) {
@@ -61,7 +61,7 @@ function BottomTabNavigator() {
           ...defaultScreenOptions,
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name="md-journal-outline"
+              name="journal-outline"
               color={color}
               size={size}
             />

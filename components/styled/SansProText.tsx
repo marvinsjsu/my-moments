@@ -1,8 +1,8 @@
-import { Text } from "react-native";
+import { Text, TextProps } from "react-native";
 
 import useFontColor from "../../hooks/useFontColor";
 
-export function SansProText(props: Text["props"]) {
+export function SansProText(props: TextProps) {
   const color = useFontColor();
 
   return (
@@ -15,7 +15,7 @@ export function SansProText(props: Text["props"]) {
   );
 }
 
-export function SansProBoldText(props: Text["props"]) {
+export function SansProBoldText(props: TextProps) {
   const color = useFontColor();
 
   return (
