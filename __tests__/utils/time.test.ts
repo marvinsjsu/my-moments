@@ -1,4 +1,14 @@
-import { countdownDisplay, formatDateKey, formatLongDate, getDate, secondsToMinutes } from "@/utils/time";
+import {
+  clockTimeToDate,
+  countdownDisplay,
+  formatClockTime,
+  formatClockTime12,
+  formatDateKey,
+  formatLongDate,
+  formatWeekdayDate,
+  getDate,
+  secondsToMinutes,
+} from "@/utils/time";
 
 describe("formatLongDate", () => {
   it("spells out a day key", () => {
@@ -60,5 +70,34 @@ describe("countdownDisplay", () => {
   it("shows 00:00 when finished (-1) or zero", () => {
     expect(countdownDisplay(-1)).toBe("00:00");
     expect(countdownDisplay(0)).toBe("00:00");
+  });
+});
+
+describe("formatWeekdayDate", () => {
+  it("shows the weekday and a short month", () => {
+    expect(formatWeekdayDate(new Date(2026, 11, 5))).toBe("Saturday, Dec 5, 2026");
+    expect(formatWeekdayDate(new Date(2027, 0, 31))).toBe("Sunday, Jan 31, 2027");
+  });
+});
+
+describe("clock times", () => {
+  it("stores a Date's local time as zero-padded HH:MM", () => {
+    expect(formatClockTime(new Date(2026, 11, 5, 7, 5))).toBe("07:05");
+    expect(formatClockTime(new Date(2026, 11, 5, 23, 30))).toBe("23:30");
+  });
+
+  it("round-trips through clockTimeToDate on the base day", () => {
+    const base = new Date(2026, 11, 5, 15, 0, 42);
+    const date = clockTimeToDate("22:30", base);
+    expect(formatDateKey(date)).toBe("2026-12-05");
+    expect(formatClockTime(date)).toBe("22:30");
+    expect(date.getSeconds()).toBe(0);
+  });
+
+  it("shows 12-hour times", () => {
+    expect(formatClockTime12("00:30")).toBe("12:30 AM");
+    expect(formatClockTime12("07:05")).toBe("7:05 AM");
+    expect(formatClockTime12("12:00")).toBe("12:00 PM");
+    expect(formatClockTime12("22:45")).toBe("10:45 PM");
   });
 });

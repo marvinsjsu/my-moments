@@ -5,7 +5,7 @@ import { SansProBoldText, SansProText } from "./SansProText";
 import { PRIMARY_COLOR, TEXT_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
 import { getMonthGrid } from "@/utils/calendar";
 import { hasContent } from "@/utils/dailyEntries";
-import { getDate } from "@/utils/time";
+import { formatClockTime12, getDate } from "@/utils/time";
 
 import { DailyEntries, GratitudeFormData, TodayGreatFormData } from "@/types/data";
 
@@ -115,6 +115,17 @@ export default function JournalCalendar({ entries }: Props) {
           <>
             <SansProBoldText style={styles.label}>Affirmation</SansProBoldText>
             <SansProText>{entry.affirmation}</SansProText>
+          </>
+        )}
+        {!!entry?.sleep && (
+          <>
+            <SansProBoldText style={styles.label}>Sleep</SansProBoldText>
+            {!!entry.sleep.bedtime && (
+              <SansProText>Went to sleep: {formatClockTime12(entry.sleep.bedtime)}</SansProText>
+            )}
+            {!!entry.sleep.wakeTime && (
+              <SansProText>Woke up: {formatClockTime12(entry.sleep.wakeTime)}</SansProText>
+            )}
           </>
         )}
         {!!entry?.journal && (

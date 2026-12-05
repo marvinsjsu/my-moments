@@ -1,8 +1,16 @@
 import React from "react";
-import { View, StyleSheet, TextInput } from "react-native";
+import { StyleSheet, TextInput, useWindowDimensions } from "react-native";
 
-import { SansProBoldText } from "../../styled/SansProText";
-import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "../../../constants/styles";
+import { INPUT_LINE_HEIGHT, PROMPT_FONT_SIZE } from "@/components/forms/gratitude/ListForm";
+import { TEXT_COLOR, PLACEHOLDER_COLOR } from "@/constants/styles";
+
+const PLACEHOLDER =
+  "Slept in a little and took the long way to work. The morning meeting ran over, " +
+  "but lunch outside with Sam made up for it. Tonight I want to read before bed…";
+
+// The input is at least this share of the screen tall, which keeps the swipe
+// icon below it well clear of the text.
+const MIN_HEIGHT_RATIO = 0.5;
 
 // Controlled: the Journal screen owns the value and saves it when the user
 // swipes up to the next step.
@@ -11,42 +19,30 @@ type JournalFormProps = {
   onChange: (value: string) => void,
 };
 
+// A borderless page with an example entry as its placeholder. Text is 1.5x the
+// default size, with the Gratitude fields' line height.
 export default function JournalForm({ value, onChange }: JournalFormProps) {
+  const { height } = useWindowDimensions();
   return (
-    <View style={styles.container}>
-      <SansProBoldText>
-        Journal:
-      </SansProBoldText>
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={[styles.textInput, { borderColor: INPUT_BORDER_COLOR, color: TEXT_COLOR }]}
-          placeholderTextColor={PLACEHOLDER_COLOR}
-          onChangeText={onChange}
-          value={value}
-          multiline
-        />
-      </View>
-    </View>
+    <TextInput
+      style={[styles.textInput, { color: TEXT_COLOR, minHeight: height * MIN_HEIGHT_RATIO }]}
+      placeholder={PLACEHOLDER}
+      placeholderTextColor={PLACEHOLDER_COLOR}
+      accessibilityLabel="Journal entry"
+      onChangeText={onChange}
+      value={value}
+      multiline
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inputContainer: {
-    paddingTop: 10,
-  },
   textInput: {
-    minHeight: 120,
-    maxHeight: 240,
-    width: 300,
+    width: 320,
     padding: 10,
-    marginTop: 10,
-    marginBottom: 10,
-    borderWidth: 2,
-    borderRadius: 5,
+    fontFamily: "sanspro",
+    fontSize: PROMPT_FONT_SIZE,
+    lineHeight: INPUT_LINE_HEIGHT,
     textAlignVertical: "top",
-  }
+  },
 });

@@ -10,6 +10,7 @@ import {
   getPastMemories,
   hasContent,
   normalizeList,
+  normalizeSleep,
   normalizeText,
   pickRandom,
 } from "@/utils/dailyEntries";
@@ -98,10 +99,13 @@ describe("getInitialGratitudeStep", () => {
 });
 
 describe("getInitialJournalStep", () => {
-  it("starts on the journal, or the calendar once the journal is saved", () => {
-    expect(getInitialJournalStep(undefined)).toBe(FlowSteps.Journal);
-    expect(getInitialJournalStep({ date, gratitude })).toBe(FlowSteps.Journal);
+  it("starts on the sleep step, then resumes after the last step saved", () => {
+    expect(getInitialJournalStep(undefined)).toBe(FlowSteps.Sleep);
+    expect(getInitialJournalStep({ date, gratitude })).toBe(FlowSteps.Sleep);
+    expect(getInitialJournalStep({ date, sleep: { bedtime: "23:00" } })).toBe(FlowSteps.Journal);
     expect(getInitialJournalStep({ date, journal: "x" })).toBe(FlowSteps.Calendar);
+    expect(getInitialJournalStep({ date, sleep: { wakeTime: "07:00" }, journal: "x" }))
+      .toBe(FlowSteps.Calendar);
   });
 });
 
@@ -111,6 +115,13 @@ describe("getAdjacentStep", () => {
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Gratitude, 1)).toBe(FlowSteps.Great);
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Great, 1)).toBe(FlowSteps.Affirmation);
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Affirmation, 1)).toBe(FlowSteps.Done);
+  });
+
+  it("walks the Journal steps: sleep, journal, calendar", () => {
+    expect(getAdjacentStep(JOURNAL_STEPS, FlowSteps.Sleep, 1)).toBe(FlowSteps.Journal);
+    expect(getAdjacentStep(JOURNAL_STEPS, FlowSteps.Journal, 1)).toBe(FlowSteps.Calendar);
+    expect(getAdjacentStep(JOURNAL_STEPS, FlowSteps.Journal, -1)).toBe(FlowSteps.Sleep);
+    expect(getAdjacentStep(JOURNAL_STEPS, FlowSteps.Sleep, -1)).toBeNull();
   });
 
   it("walks back with swipe down", () => {
@@ -145,6 +156,18 @@ describe("normalizeText", () => {
   });
 });
 
+describe("normalizeSleep", () => {
+  it("keeps only the times that are set", () => {
+    expect(normalizeSleep({ bedtime: "23:15", wakeTime: "06:45" }))
+      .toEqual({ bedtime: "23:15", wakeTime: "06:45" });
+    expect(normalizeSleep({ bedtime: "23:15", wakeTime: undefined })).toEqual({ bedtime: "23:15" });
+  });
+
+  it("returns undefined when neither time is set", () => {
+    expect(normalizeSleep({})).toBeUndefined();
+  });
+});
+
 describe("hasContent", () => {
   it("is true when any step has been written", () => {
     expect(hasContent(undefined)).toBe(false);
@@ -152,5 +175,6 @@ describe("hasContent", () => {
     expect(hasContent({ date, great })).toBe(true);
     expect(hasContent({ date, affirmation: "I am" })).toBe(true);
     expect(hasContent({ date, journal: "x" })).toBe(true);
+    expect(hasContent({ date, sleep: { wakeTime: "07:00" } })).toBe(true);
   });
 });
