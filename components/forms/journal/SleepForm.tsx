@@ -48,7 +48,7 @@ export default function SleepForm({ onSubmit }: SleepFormProps) {
       {/* <Text>Shows location temp low and high, with icons</Text>
       <Text>How are you feeling now?</Text> */}
       <MoodForm onChange={(mood) => setMood(mood)}/>
-      <AntDesign name="arrowright" size={54} color={colors.icon} />
+      <AntDesign name="arrow-right" size={54} color={colors.icon} />
     </View>
   );
 }

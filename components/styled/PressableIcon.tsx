@@ -1,7 +1,6 @@
 import { FunctionComponent } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, PressableProps, StyleSheet } from "react-native";
 
-import { PressableProps } from "react-native/types";
 
 type IconProps = {
   iconComponent: FunctionComponent,
