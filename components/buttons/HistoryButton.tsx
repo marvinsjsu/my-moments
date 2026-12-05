@@ -3,7 +3,7 @@ import { Pressable } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 import { GameType } from "@/types/data";
 
@@ -27,7 +27,7 @@ export default function HistoryButton({ game }: { game: GameType }) {
       hitSlop={12}
       onPress={handlePress}
     >
-      <MaterialCommunityIcons name="history" size={26} color={PRIMARY_YELLOW} />
+      <MaterialCommunityIcons name="history" size={26} color={PRIMARY_COLOR} />
     </Pressable>
   );
 }

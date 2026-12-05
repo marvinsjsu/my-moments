@@ -12,7 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { PLANT_GREEN, PRIMARY_YELLOW } from "@/constants/styles";
+import { PLANT_GREEN, PRIMARY_COLOR } from "@/constants/styles";
 
 const WIDTH = 120;
 const STEM_HEIGHT = 72;
@@ -134,14 +134,14 @@ const styles = StyleSheet.create({
     width: 68,
     height: 10,
     borderRadius: 3,
-    backgroundColor: PRIMARY_YELLOW,
+    backgroundColor: PRIMARY_COLOR,
   },
   pot: {
     width: 54,
     height: 34,
     borderBottomLeftRadius: 10,
     borderBottomRightRadius: 10,
-    backgroundColor: PRIMARY_YELLOW,
+    backgroundColor: PRIMARY_COLOR,
     opacity: 0.85,
   },
 });

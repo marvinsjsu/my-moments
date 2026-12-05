@@ -4,7 +4,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Drawer, DrawerToggleButton } from "expo-router/drawer";
 
-import { CHROME_COLOR, PRIMARY_YELLOW } from "@/constants/styles";
+import { CHROME_COLOR, PRIMARY_COLOR } from "@/constants/styles";
 
 // The games Stack hides its header for this route, so this header needs its own
 // way back to the games list next to the drawer toggle.
@@ -19,9 +19,9 @@ function HeaderLeft() {
         hitSlop={12}
         onPress={() => router.dismissTo("/games")}
       >
-        <MaterialCommunityIcons name="chevron-left" size={32} color={PRIMARY_YELLOW} />
+        <MaterialCommunityIcons name="chevron-left" size={32} color={PRIMARY_COLOR} />
       </Pressable>
-      <DrawerToggleButton tintColor={PRIMARY_YELLOW} accessibilityLabel="Open tic-tac-toe menu" />
+      <DrawerToggleButton tintColor={PRIMARY_COLOR} accessibilityLabel="Open tic-tac-toe menu" />
     </View>
   );
 }
@@ -32,15 +32,15 @@ export default function TicTacToeLayout() {
     <Drawer
       screenOptions={{
         headerStyle: { backgroundColor: CHROME_COLOR },
-        headerTintColor: PRIMARY_YELLOW,
-        headerTitleStyle: { color: PRIMARY_YELLOW, fontSize: 18 },
+        headerTintColor: PRIMARY_COLOR,
+        headerTitleStyle: { color: PRIMARY_COLOR, fontSize: 18 },
         headerShadowVisible: false,
         headerLeft: () => <HeaderLeft />,
         drawerStyle: { width: 250, backgroundColor: CHROME_COLOR },
         drawerContentStyle: { paddingTop: 50 },
-        drawerActiveTintColor: PRIMARY_YELLOW,
-        drawerInactiveTintColor: PRIMARY_YELLOW,
-        drawerActiveBackgroundColor: "rgba(255, 211, 61, 0.15)",
+        drawerActiveTintColor: PRIMARY_COLOR,
+        drawerInactiveTintColor: PRIMARY_COLOR,
+        drawerActiveBackgroundColor: "rgba(255, 255, 255, 0.15)",
         drawerLabelStyle: { fontSize: 18 },
       }}
     >

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import { SansProBoldText, SansProText } from "./SansProText";
-import { PRIMARY_YELLOW, TEXT_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
+import { PRIMARY_COLOR, TEXT_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
 import { getMonthGrid } from "@/utils/calendar";
 import { hasContent } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
@@ -72,17 +72,17 @@ export default function JournalCalendar({ entries }: Props) {
                 style={[
                   styles.cell,
                   key === today && { borderColor: INPUT_BORDER_COLOR, borderWidth: 1 },
-                  isSelected && { backgroundColor: PRIMARY_YELLOW },
+                  isSelected && { backgroundColor: PRIMARY_COLOR },
                 ]}
                 onPress={() => setSelected(key)}
                 accessibilityLabel={key}
               >
-                {/* SansProText forces the theme font color, which would be unreadable on the yellow highlight. */}
+                {/* SansProText forces the theme font color, which would be unreadable on the white highlight. */}
                 <Text style={[styles.dayText, { color: isSelected ? "#000" : TEXT_COLOR }]}>
                   {Number(key.slice(8))}
                 </Text>
                 {hasContent(entries[key]) && (
-                  <View style={[styles.dot, { backgroundColor: isSelected ? "#000" : PRIMARY_YELLOW }]} />
+                  <View style={[styles.dot, { backgroundColor: isSelected ? "#000" : PRIMARY_COLOR }]} />
                 )}
               </Pressable>
             );

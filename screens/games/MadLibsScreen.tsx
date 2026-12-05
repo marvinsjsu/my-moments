@@ -18,7 +18,7 @@ import {
   parseStory,
 } from "@/constants/madLibs";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 // Picks a template other than `current`, so "new story" always changes it.
 const pickTemplate = (current?: MadLibTemplate): MadLibTemplate => {
@@ -118,15 +118,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: "bold",
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
   story: {
     fontSize: 22,
     lineHeight: 36,
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
   filled: {
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
     fontWeight: "bold",
   },
   field: {
@@ -134,14 +134,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
   input: {
     fontSize: 20,
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: PRIMARY_YELLOW,
+    borderBottomColor: PRIMARY_COLOR,
   },
   actions: {
     flexDirection: "row",
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   },
   button: {
     borderWidth: 2,
-    borderColor: PRIMARY_YELLOW,
+    borderColor: PRIMARY_COLOR,
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -161,6 +161,6 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 18,
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
 });

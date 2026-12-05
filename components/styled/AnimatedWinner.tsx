@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Animated, StyleSheet } from "react-native";
 
 import { getCelebration } from "@/utils/games";
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 type Props = {
   // The winner as it should read, e.g. `"x"` or `red`.
@@ -40,6 +40,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 20,
     fontWeight: "bold",
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
 });

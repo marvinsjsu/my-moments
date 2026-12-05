@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import Accordion, { AccordionSection } from "@/components/styled/Accordion";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 const SECTIONS: AccordionSection[] = [
   {
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   dedication: {
     fontSize: 24,
     lineHeight: 36,
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
     paddingVertical: 20,
   },
 });

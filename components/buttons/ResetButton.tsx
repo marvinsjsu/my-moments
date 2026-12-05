@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 type ResetButtonProps = {
   onPress: () => void,
@@ -19,7 +19,7 @@ export default function ResetButton({ onPress, disabled = false }: ResetButtonPr
       onPress={onPress}
       style={[styles.button, disabled && styles.disabled]}
     >
-      <MaterialIcons name="refresh" size={30} color={PRIMARY_YELLOW} />
+      <MaterialIcons name="refresh" size={30} color={PRIMARY_COLOR} />
     </Pressable>
   );
 }
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderWidth: 4,
-    borderColor: PRIMARY_YELLOW,
+    borderColor: PRIMARY_COLOR,
     borderRadius: 36,
     justifyContent: "center",
     alignItems: "center",
