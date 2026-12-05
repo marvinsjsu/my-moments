@@ -1,5 +1,5 @@
-import React from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import React, { useState } from "react";
+import { Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import DateTimePicker, {
   DateTimePickerAndroid,
   DateTimePickerEvent,
@@ -7,7 +7,7 @@ import DateTimePicker, {
 
 import { SansProItalicText, SansProText } from "@/components/styled/SansProText";
 import { INPUT_FONT_SIZE, INPUT_LINE_HEIGHT, PROMPT_FONT_SIZE } from "@/components/forms/gratitude/ListForm";
-import { INPUT_BORDER_COLOR, TEXT_COLOR } from "@/constants/styles";
+import { CHROME_COLOR } from "@/constants/styles";
 import { SleepTimes } from "@/types/data";
 import {
   clockTimeToDate,
@@ -31,8 +31,6 @@ const DATE_FONT_SIZE = PROMPT_FONT_SIZE * 1.75;
 const LABEL_FONT_SIZE = PROMPT_FONT_SIZE * 0.8 * 1.75;
 const TIME_FONT_SIZE = INPUT_FONT_SIZE * 1.5;
 const TIME_LINE_HEIGHT = Math.round(INPUT_LINE_HEIGHT * 1.5 * 1.5);
-// The compact iOS picker has no font size setting; scale it to match.
-const PICKER_SCALE = 1.5;
 
 // Controlled: the Journal screen owns the times and saves them when the user
 // swipes up to the journal entry.
@@ -41,17 +39,22 @@ type SleepFormProps = {
   onChange: (values: SleepTimes) => void,
 };
 
-// Today's date over two time fields. A field shows its placeholder until the
-// user taps it; pickers start from a typical bedtime or wake time.
+// The iOS picker sheet: which field it edits and the time on its wheel.
+type Editing = { name: Field, label: string, draft: Date };
+
+// Today's date over two borderless time fields. A field shows its placeholder
+// until a time is picked; pickers start from the stored or placeholder time.
 export default function SleepForm({ values, onChange }: SleepFormProps) {
+  const [ editing, setEditing ] = useState<Editing | null>(null);
+
   const setTime = (name: Field, date: Date) => onChange({ ...values, [name]: formatClockTime(date) });
 
-  // Unset on iOS: sets the typical time, which shows the compact picker in
-  // its place. On Android: opens the clock dialog and sets the time picked.
-  const onPress = (name: Field, defaultTime: string) => {
+  // iOS: opens a bottom sheet with the time wheel, kept apart from the flow's
+  // swipe gesture; Done saves it. Android: opens the clock dialog.
+  const onPress = (name: Field, label: string, defaultTime: string) => {
     const value = clockTimeToDate(values[name] ?? defaultTime);
     if (Platform.OS !== "android") {
-      setTime(name, value);
+      setEditing({ name, label, draft: value });
       return;
     }
     DateTimePickerAndroid.open({
@@ -61,6 +64,11 @@ export default function SleepForm({ values, onChange }: SleepFormProps) {
         if (event.type === "set" && date) setTime(name, date);
       },
     });
+  };
+
+  const onDone = () => {
+    if (editing) setTime(editing.name, editing.draft);
+    setEditing(null);
   };
 
   const today = new Date();
@@ -76,36 +84,56 @@ export default function SleepForm({ values, onChange }: SleepFormProps) {
         return (
           <View key={name} style={styles.field}>
             <SansProText style={styles.label}>{label}</SansProText>
-            {/* iOS's compact picker opens its wheel in a native popover, out of
-                the way of the flow's swipe gesture. */}
-            {Platform.OS === "ios" && time ? (
-              <DateTimePicker
-                value={clockTimeToDate(time)}
-                mode="time"
-                display="compact"
-                themeVariant="dark"
-                accentColor={TEXT_COLOR}
-                accessibilityLabel={label}
-                style={styles.picker}
-                onChange={(_event: DateTimePickerEvent, date?: Date) => {
-                  if (date) setTime(name, date);
-                }}
-              />
-            ) : (
-              <Pressable
-                onPress={() => onPress(name, defaultTime)}
-                style={[styles.timeButton, { borderBottomColor: INPUT_BORDER_COLOR }]}
-                accessibilityRole="button"
-                accessibilityLabel={`${label}: ${time ? formatClockTime12(time) : "not set"}`}
-              >
-                <SansProText style={[styles.time, !time && styles.unset]}>
-                  {time ? formatClockTime12(time) : placeholder}
-                </SansProText>
-              </Pressable>
-            )}
+            <Pressable
+              onPress={() => onPress(name, label, defaultTime)}
+              style={styles.timeButton}
+              accessibilityRole="button"
+              accessibilityLabel={`${label}: ${time ? formatClockTime12(time) : "not set"}`}
+            >
+              <SansProText style={[styles.time, !time && styles.unset]}>
+                {time ? formatClockTime12(time) : placeholder}
+              </SansProText>
+            </Pressable>
           </View>
         );
       })}
+
+      {Platform.OS === "ios" && (
+        <Modal
+          visible={editing !== null}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setEditing(null)}
+        >
+          <Pressable
+            style={styles.backdrop}
+            onPress={() => setEditing(null)}
+            accessibilityLabel="Cancel"
+          />
+          <View style={styles.sheet}>
+            <View style={styles.sheetButtons}>
+              <Pressable onPress={() => setEditing(null)} accessibilityRole="button" hitSlop={12}>
+                <SansProText style={styles.sheetButton}>Cancel</SansProText>
+              </Pressable>
+              <Pressable onPress={onDone} accessibilityRole="button" hitSlop={12}>
+                <SansProText style={[styles.sheetButton, styles.done]}>Done</SansProText>
+              </Pressable>
+            </View>
+            {editing && (
+              <DateTimePicker
+                value={editing.draft}
+                mode="time"
+                display="spinner"
+                themeVariant="dark"
+                accessibilityLabel={editing.label}
+                onChange={(_event: DateTimePickerEvent, date?: Date) => {
+                  if (date) setEditing({ ...editing, draft: date });
+                }}
+              />
+            )}
+          </View>
+        </Modal>
+      )}
     </View>
   );
 }
@@ -147,7 +175,6 @@ const styles = StyleSheet.create({
   timeButton: {
     minWidth: 120,
     paddingVertical: 6,
-    borderBottomWidth: 2,
     alignItems: "center",
   },
   time: {
@@ -158,10 +185,28 @@ const styles = StyleSheet.create({
   unset: {
     opacity: 0.6,
   },
-  picker: {
-    // A transform doesn't change layout size, so make room for the scaled height.
-    marginTop: 20,
-    marginBottom: 12,
-    transform: [{ scale: PICKER_SCALE }],
+  backdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.4)",
+  },
+  sheet: {
+    backgroundColor: CHROME_COLOR,
+    paddingBottom: 32,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  sheetButtons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  sheetButton: {
+    fontSize: PROMPT_FONT_SIZE,
+    opacity: 0.8,
+  },
+  done: {
+    opacity: 1,
+    fontWeight: "600",
   },
 });

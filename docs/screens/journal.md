@@ -20,8 +20,8 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
 
 `Sleep → Journal → Calendar`. `JournalScreen` waits for entries to load, then mounts `JournalFlow`, which resumes after the last step saved today: the Calendar if today's journal is saved, the Journal if only the sleep times are, and Sleep otherwise.
 
-1. **Sleep:** today's weekday ("Saturday", 1.75x the prompt size) with the date below it ("December 5, 2026", 0.8x the weekday), over two centered fields labeled "I went to sleep last night" and "and woke up at" (1.4x the prompt size). Until tapped, the fields show the placeholders "9:30pm" and "7am". Times are 1.5x the Gratitude input size with 2.25x its line height (the iOS compact picker is scaled 1.5x to match), in fields at least 120px wide. The gap between the date and the fields, and between the fields and the swipe icon, is twice the default.
-   - iOS: tapping sets the placeholder's time (9:30 PM or 7:00 AM) and swaps in the compact `@react-native-community/datetimepicker`, whose wheel opens in a native popover (an inline spinner would fight the flow's vertical swipe).
+1. **Sleep:** today's weekday ("Saturday", 1.75x the prompt size) with the date below it ("December 5, 2026", 0.8x the weekday), over two centered fields labeled "I went to sleep last night" and "and woke up at" (1.4x the prompt size). Until a time is picked, the fields show the dimmed placeholders "9:30pm" and "7am". Times are plain text with no border, 1.5x the Gratitude input size with 2.25x its line height, in fields at least 120px wide. The gap between the date and the fields, and between the fields and the swipe icon, is twice the default.
+   - iOS: tapping opens a bottom sheet (a React Native `Modal`) holding the `@react-native-community/datetimepicker` spinner, which starts at the stored time or the placeholder's (9:30 PM or 7:00 AM). Done saves it; Cancel or tapping outside the sheet discards it. The sheet keeps the wheel apart from the flow's vertical swipe.
    - Android: tapping opens the clock dialog (`DateTimePickerAndroid.open`); only a confirmed pick is kept.
    - Either or both may be left unset. The times save when you swipe up to the journal.
 2. **Journal:** one borderless multiline input with an example entry as its placeholder. Text is 1.5x the default size (21px) with the Gratitude fields' line height (`INPUT_LINE_HEIGHT`). The input is at least half the window tall, which keeps the swipe icon well below the text. It may be left blank. It saves when you swipe up to the calendar; swiping back down prefills it.
@@ -43,6 +43,8 @@ Data is stored in the same daily entry as the Gratitude steps; see [gratitude.md
 - [ ] **Date header is read at render:** like the flow itself, it doesn't update past midnight while the step is open.
 
 ## Changelog
+
+- 2026-12-05: Sleep time fields lost their underline; on iOS the compact picker is replaced by plain text that opens a time wheel in a bottom sheet (Trello JWSFxdVs).
 
 - 2026-12-05: Sleep step restyled: full month name and 1.75x date, reworded labels with "9:30pm"/"7am" placeholders, 1.5x times, doubled spacing. The swipe icon (all flows) is 1.5x larger at 35% opacity (Trello JWSFxdVs).
 
