@@ -11,9 +11,9 @@ import { DailyEntry, SleepTimes } from "@/types/data";
 import { JOURNAL_STEPS, getInitialJournalStep } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
 
-// The calendar sits at the top, with the selected day's details flowing (and
-// scrolling) below it.
-const TOP_ALIGNED_STEPS: readonly FlowSteps[] = [FlowSteps.Calendar];
+// The calendar stays fixed at the top; only the selected day's details below
+// it scroll.
+const PINNED_STEPS: readonly FlowSteps[] = [FlowSteps.Calendar];
 
 // Waits for the stored entries, then mounts the flow so its initial step and
 // draft can be read from today's entry.
@@ -57,7 +57,7 @@ function JournalFlow({ today }: { today?: DailyEntry }) {
       initialStep={getInitialJournalStep(today)}
       renderStep={renderStep}
       onLeaveForward={onLeaveForward}
-      topAlignedSteps={TOP_ALIGNED_STEPS}
+      pinnedSteps={PINNED_STEPS}
     />
   );
 }
