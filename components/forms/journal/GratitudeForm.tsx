@@ -1,14 +1,15 @@
-import { Text, View, StyleSheet, TextInput } from "react-native";
-import { useForm, Controller } from "react-hook-form";
+import { View, StyleSheet, TextInput } from "react-native";
 
 import { SansProBoldText } from "../../styled/SansProText";
-import PressableText from "../../styled/PressableText";
 import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "../../../constants/styles";
 
 import { GratitudeFormData } from "../../../types/data";
 
+// Controlled: the Thoughts screen owns the values and saves them when the
+// user swipes up to the next step.
 type GratitudeFormProps = {
-  onSubmit: (form: GratitudeFormData) => void,
+  values: GratitudeFormData,
+  onChange: (values: GratitudeFormData) => void,
 };
 
 const FIELDS: { name: keyof GratitudeFormData, placeholder: string }[] = [
@@ -17,9 +18,7 @@ const FIELDS: { name: keyof GratitudeFormData, placeholder: string }[] = [
   { name: "gratitude3", placeholder: "3." },
 ];
 
-export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
-  const { control, handleSubmit } = useForm<GratitudeFormData>();
-
+export default function GratitudeForm({ values, onChange }: GratitudeFormProps) {
   return (
     <View style={styles.container}>
       <SansProBoldText>
@@ -27,33 +26,20 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
       </SansProBoldText>
       <View style={styles.inputContainer}>
         {FIELDS.map(({ name, placeholder }) => (
-          <Controller
+          <TextInput
             key={name}
-            render={({ field: {onChange, value}}) => (
-              <TextInput
-                style={[styles.textInput, { borderBottomColor: INPUT_BORDER_COLOR, color: TEXT_COLOR }]}
-                placeholderTextColor={PLACEHOLDER_COLOR}
-                onChangeText={onChange}
-                keyboardType="default"
-                autoCapitalize="none"
-                numberOfLines={5}
-                inputMode="text"
-                placeholder={placeholder}
-                value={value}
-                multiline
-              />
-            )}
-            control={control}
-            rules={{
-              required: true,
-            }}
-            name={name}
+            style={[styles.textInput, { borderBottomColor: INPUT_BORDER_COLOR, color: TEXT_COLOR }]}
+            placeholderTextColor={PLACEHOLDER_COLOR}
+            onChangeText={(text) => onChange({ ...values, [name]: text })}
+            keyboardType="default"
+            autoCapitalize="none"
+            numberOfLines={5}
+            inputMode="text"
+            placeholder={placeholder}
+            value={values[name]}
+            multiline
           />
         ))}
-        <PressableText
-          text="Submit"
-          onPress={handleSubmit(onSubmit)}
-        />
       </View>
     </View>
   );
@@ -73,9 +59,6 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 10,
     marginBottom: 10,
-        borderBottomWidth: 2,
-    // borderWidth: 2,
-    // borderRadius: 5,
-    // borderColor: "#7d7373",
+    borderBottomWidth: 2,
   }
 });

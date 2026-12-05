@@ -99,4 +99,18 @@ describe("ThoughtsContext", () => {
       [today]: { date: today, gratitude, journal: "today" },
     });
   });
+
+  it("clears a step when it is saved blank, so going back and emptying it removes it", async () => {
+    mockGet.mockResolvedValue({});
+    const ctx = mount();
+    await flush();
+
+    act(() => ctx().saveGratitude(gratitude));
+    act(() => ctx().saveJournal("today"));
+    act(() => ctx().saveGratitude({ gratitude1: " ", gratitude2: "", gratitude3: "" }));
+    act(() => ctx().saveJournal("   "));
+
+    const today = getDate();
+    expect(ctx().entries[today]).toEqual({ date: today });
+  });
 });
