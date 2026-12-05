@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import { SansProBoldText, SansProText } from "./SansProText";
-import { PRIMARY_COLOR, TEXT_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 import { getMonthGrid } from "@/utils/calendar";
 import { hasContent } from "@/utils/dailyEntries";
 import { formatClockTime12, getDate } from "@/utils/time";
@@ -21,6 +21,7 @@ const listItems = (list?: GratitudeFormData | TodayGreatFormData): string[] =>
   list ? Object.values(list).filter(Boolean) : [];
 
 export default function JournalCalendar({ entries }: Props) {
+  const { colors } = useAppTheme();
   const today = getDate();
   const [ cursor, setCursor ] = useState(() => {
     const now = new Date();
@@ -71,18 +72,18 @@ export default function JournalCalendar({ entries }: Props) {
                 key={key}
                 style={[
                   styles.cell,
-                  key === today && { borderColor: INPUT_BORDER_COLOR, borderWidth: 1 },
-                  isSelected && { backgroundColor: PRIMARY_COLOR },
+                  key === today && { borderColor: colors.inputBorder, borderWidth: 1 },
+                  isSelected && { backgroundColor: colors.text },
                 ]}
                 onPress={() => setSelected(key)}
                 accessibilityLabel={key}
               >
-                {/* SansProText forces the theme font color, which would be unreadable on the white highlight. */}
-                <Text style={[styles.dayText, { color: isSelected ? "#000" : TEXT_COLOR }]}>
+                {/* SansProText forces the theme text color, which would be unreadable on the highlight (filled with that color). */}
+                <Text style={[styles.dayText, { color: isSelected ? colors.onText : colors.text }]}>
                   {Number(key.slice(8))}
                 </Text>
                 {hasContent(entries[key]) && (
-                  <View style={[styles.dot, { backgroundColor: isSelected ? "#000" : PRIMARY_COLOR }]} />
+                  <View style={[styles.dot, { backgroundColor: isSelected ? colors.onText : colors.text }]} />
                 )}
               </Pressable>
             );

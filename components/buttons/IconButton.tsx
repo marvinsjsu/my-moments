@@ -1,7 +1,8 @@
 import React from "react";
 import { Pressable, StyleProp, StyleSheet, ViewStyle } from "react-native";
 
-import { PURPLE } from "../../constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 type IconButtonProps = {
   icon: React.ReactNode,
@@ -19,6 +20,8 @@ export default function IconButton({
   disabled = false,
   style,
 }: IconButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,7 +39,7 @@ export default function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   button: {
     padding: 8,
     borderRadius: 999,
@@ -44,6 +47,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   pressed: {
-    backgroundColor: PURPLE.pressed,
+    backgroundColor: colors.pressed,
   },
 });

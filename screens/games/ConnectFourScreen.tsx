@@ -16,7 +16,8 @@ import {
 } from "@/utils/games";
 import AnimatedWinner from "@/components/styled/AnimatedWinner";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { CHROME_COLOR, CONNECT_FOUR_BOARD_COLOR, PRIMARY_COLOR } from "@/constants/styles";
+import { CONNECT_FOUR_BOARD_COLOR, ThemeColors } from "@/constants/styles";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 const BOARD_PADDING = 8;
 const BOARD_WIDTH = Dimensions.get("window").width * 0.94;
@@ -28,6 +29,7 @@ const WINNING_CHIP_SCALE = 1.15;
 const cellIndex = (row: number, col: number) => row * CONNECT_FOUR_COLS + col;
 
 export default function ConnectFourScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { addMatch } = useGames();
   const [ board, setBoard ] = useState<ConnectFourBoard>(createConnectFourBoard);
   const [ activePlayer, setActivePlayer ] = useState("red");
@@ -119,7 +121,7 @@ export default function ConnectFourScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: "center",
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
   bannerText: {
     fontSize: 24,
     fontWeight: "bold",
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
   chip: {
     width: 24,
@@ -162,7 +164,7 @@ const styles = StyleSheet.create({
     height: CELL_SIZE,
     borderRadius: CELL_SIZE / 2,
     borderWidth: 2,
-    borderColor: CHROME_COLOR,
+    borderColor: colors.chrome,
     backgroundColor: "white",
   },
   winningCell: {

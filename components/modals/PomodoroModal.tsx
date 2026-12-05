@@ -5,16 +5,20 @@ import { Ionicons } from "@expo/vector-icons";
 
 import Modal from "../styled/Modal";
 import IconButton from "../buttons/IconButton";
-import { TEXT_COLOR } from "../../constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 export default function PomodoroModal() {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
+
   return (
     <Modal
       openComponent={({ onPress }) => (
         <View style={styles.buttonRow}>
           <IconButton
             accessibilityLabel="About the Pomodoro technique"
-            icon={<Ionicons name="information-circle-outline" size={40} color={TEXT_COLOR} />}
+            icon={<Ionicons name="information-circle-outline" size={40} color={colors.text} />}
             onPress={onPress}
           />
         </View>
@@ -22,7 +26,7 @@ export default function PomodoroModal() {
       closeComponent={({ onPress }) => (
         <IconButton
           accessibilityLabel="Close"
-          icon={<Ionicons name="close" size={64} color={TEXT_COLOR} />}
+          icon={<Ionicons name="close" size={64} color={colors.text} />}
           onPress={onPress}
         />
       )}
@@ -68,7 +72,7 @@ export default function PomodoroModal() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   buttonRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -86,19 +90,19 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   heading: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 28,
     fontWeight: "bold",
     paddingTop: 16,
     paddingBottom: 16,
   },
   step: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 20,
     fontWeight: "bold",
   },
   body: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 20,
   },
 });

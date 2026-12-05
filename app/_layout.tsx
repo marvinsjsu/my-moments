@@ -1,24 +1,46 @@
-import { Stack, ThemeProvider, DarkTheme, Theme } from "expo-router";
+import { useMemo } from "react";
+import { Stack, ThemeProvider, DarkTheme, DefaultTheme, Theme } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import useCachedResources from "@/hooks/useCachedResources";
-import { CHROME_COLOR, PRIMARY_COLOR, TEXT_COLOR } from "@/constants/styles";
+import { AppThemeProvider, useAppTheme } from "@/context/ThemeContext";
 
-// The app is always dark and does not follow the system color scheme.
-// Screens draw the purple gradient themselves; these colors cover the
-// navigation chrome (headers, tab bar) and what shows during transitions.
-const THEME: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: PRIMARY_COLOR,
-    background: CHROME_COLOR,
-    card: CHROME_COLOR,
-    text: TEXT_COLOR,
-    border: CHROME_COLOR,
-  },
-};
+// The app ignores the system color scheme: the user picks dark or light mode
+// and an app color in Settings. Screens draw the gradient themselves; this
+// navigation theme covers the chrome (headers, tab bar) and what shows during
+// transitions.
+function ThemedStack() {
+  const { colors } = useAppTheme();
+
+  const navigationTheme = useMemo<Theme>(() => {
+    const base = colors.isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      dark: colors.isDark,
+      colors: {
+        ...base.colors,
+        primary: colors.text,
+        background: colors.chrome,
+        card: colors.chrome,
+        text: colors.text,
+        border: colors.chrome,
+      },
+    };
+  }, [colors]);
+
+  return (
+    <ThemeProvider value={navigationTheme}>
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="games" options={{ headerShown: false }} />
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+      <StatusBar style={colors.statusBar} />
+    </ThemeProvider>
+  );
+}
 
 export default function RootLayout() {
   const [ isLoadingDone ] = useCachedResources();
@@ -27,14 +49,9 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={THEME}>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="games" options={{ headerShown: false }} />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="light" />
-      </ThemeProvider>
+      <AppThemeProvider>
+        <ThemedStack />
+      </AppThemeProvider>
     </GestureHandlerRootView>
   );
 }

@@ -1,7 +1,7 @@
 import { View, StyleSheet, TextInput } from "react-native";
 
 import { SansProItalicText } from "@/components/styled/SansProText";
-import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 import { INPUT_FONT_SIZE, INPUT_LINE_HEIGHT, PROMPT_FONT_SIZE } from "./ListForm";
 
 // Controlled: the Gratitude screen owns the value and saves it as it changes
@@ -12,13 +12,15 @@ type AffirmationFormProps = {
 };
 
 export default function AffirmationForm({ value, onChange }: AffirmationFormProps) {
+  const { colors } = useAppTheme();
+
   return (
     <View style={styles.container}>
       <SansProItalicText style={styles.prompt}>Daily Affirmation</SansProItalicText>
       <View style={styles.inputContainer}>
         <TextInput
-          style={[styles.textInput, { borderBottomColor: INPUT_BORDER_COLOR, color: TEXT_COLOR }]}
-          placeholderTextColor={PLACEHOLDER_COLOR}
+          style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
+          placeholderTextColor={colors.placeholder}
           placeholder="I am ..."
           onChangeText={onChange}
           value={value}

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
-import { PRIMARY_COLOR, RING_TRACK_COLOR } from "../../constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 const PULSE_COUNT = 3;
 const PULSE_HALF_MS = 300;
@@ -28,6 +28,7 @@ export default function TimerRing({
   onPulseEnd,
   children,
 }: TimerRingProps) {
+  const { colors } = useAppTheme();
   const [ scale ] = useState(() => new Animated.Value(1));
   // Read the latest callback when the pulse ends without restarting the pulse
   // each time the parent passes a new function.
@@ -70,7 +71,7 @@ export default function TimerRing({
           cx={center}
           cy={center}
           r={radius}
-          stroke={RING_TRACK_COLOR}
+          stroke={colors.ringTrack}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -79,7 +80,7 @@ export default function TimerRing({
             cx={center}
             cy={center}
             r={radius}
-            stroke={PRIMARY_COLOR}
+            stroke={colors.text}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={`${circumference} ${circumference}`}

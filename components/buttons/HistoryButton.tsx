@@ -3,13 +3,14 @@ import { Pressable } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 import { GameType } from "@/types/data";
 
 // Header button that opens the match history for a game. Tic-Tac-Toe's history
 // is an entry in its drawer; the other games use the shared match-history route.
 export default function HistoryButton({ game }: { game: GameType }) {
+  const { colors } = useAppTheme();
   const router = useRouter();
 
   const handlePress = () => {
@@ -27,7 +28,7 @@ export default function HistoryButton({ game }: { game: GameType }) {
       hitSlop={12}
       onPress={handlePress}
     >
-      <MaterialCommunityIcons name="history" size={26} color={PRIMARY_COLOR} />
+      <MaterialCommunityIcons name="history" size={26} color={colors.text} />
     </Pressable>
   );
 }

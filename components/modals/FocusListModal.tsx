@@ -8,11 +8,14 @@ import IconButton from "../buttons/IconButton";
 
 import { getFocusEntries } from "../../storage/focus";
 import { secondsToMinutes } from "../../utils/time";
-import { TEXT_COLOR } from "../../constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 import { FocusItem } from "../../types/data";
 
 export default function FocusListModal() {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   const [ focusItems, setFocusItems ] = useState<FocusItem[]>([]);
   const [ currTime, setCurrTime ] = useState<number>(0);
 
@@ -35,7 +38,7 @@ export default function FocusListModal() {
         <View style={styles.buttonRow}>
           <IconButton
             accessibilityLabel="Focus history"
-            icon={<Ionicons name="list" size={40} color={TEXT_COLOR} />}
+            icon={<Ionicons name="list" size={40} color={colors.text} />}
             onPress={() => {
               onPress();
               setCurrentTime();
@@ -47,7 +50,7 @@ export default function FocusListModal() {
         <IconButton
           accessibilityLabel="Close"
           onPress={onPress}
-          icon={<Ionicons name="close" size={64} color={TEXT_COLOR} />}
+          icon={<Ionicons name="close" size={64} color={colors.text} />}
         />
       )}
     >
@@ -78,7 +81,7 @@ export default function FocusListModal() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   buttonRow: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -94,7 +97,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   heading: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 16,
@@ -104,7 +107,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   item: {
-    color: TEXT_COLOR,
+    color: colors.text,
     textAlign: "left",
     fontSize: 30,
     lineHeight: 40,
@@ -115,7 +118,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   emptyHeading: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 40,
     fontWeight: "bold",
   },

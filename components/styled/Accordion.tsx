@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 export type AccordionSection = {
   key: string,
@@ -15,6 +16,8 @@ type AccordionProps = {
 };
 
 export default function Accordion({ items }: AccordionProps) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   const [ openKeys, setOpenKeys ] = useState<Set<string>>(new Set());
 
   const toggle = (key: string) => {
@@ -43,7 +46,7 @@ export default function Accordion({ items }: AccordionProps) {
               <MaterialCommunityIcons
                 name={isOpen ? "chevron-up" : "chevron-down"}
                 size={24}
-                color={PRIMARY_COLOR}
+                color={colors.text}
               />
             </Pressable>
             {isOpen && (
@@ -56,24 +59,24 @@ export default function Accordion({ items }: AccordionProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   titleRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 2,
-    borderBottomColor: PRIMARY_COLOR,
+    borderBottomColor: colors.text,
   },
   title: {
     flex: 1,
     fontSize: 18,
-    color: PRIMARY_COLOR,
+    color: colors.text,
     padding: 12,
   },
   content: {
     fontSize: 16,
     lineHeight: 28,
-    color: PRIMARY_COLOR,
+    color: colors.text,
     padding: 12,
   },
 });

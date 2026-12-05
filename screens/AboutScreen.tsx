@@ -4,7 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import Accordion, { AccordionSection } from "@/components/styled/Accordion";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 const SECTIONS: AccordionSection[] = [
   {
@@ -49,9 +50,11 @@ const SECTIONS: AccordionSection[] = [
 ];
 
 export default function AboutScreen() {
+  const styles = useThemedStyles(makeStyles);
+
   return (
     <GradientBackground>
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={[ "left", "right", "bottom" ]}>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.dedication}>
             This app is dedicated to my daughters, Sophia and Malia 💕
@@ -63,7 +66,7 @@ export default function AboutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -73,7 +76,7 @@ const styles = StyleSheet.create({
   dedication: {
     fontSize: 24,
     lineHeight: 36,
-    color: PRIMARY_COLOR,
+    color: colors.text,
     paddingVertical: 20,
   },
 });

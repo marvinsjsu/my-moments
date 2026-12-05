@@ -9,7 +9,7 @@ import SuccessImage from "../styled/SuccessImage";
 import FocusCountdown from "../styled/FocusCountdown";
 
 import { clearFocusEntries } from "../../storage/focus";
-import { TEXT_COLOR } from "../../constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 const ONE_SECOND_IN_MS = 1000;
 
@@ -34,6 +34,7 @@ export default function FocusModal({
   nextButtonCallback = () => {},
   backButtonCallback = () => {},
 }: FocusModalProps) {
+  const { colors } = useAppTheme();
   const [ isDone, setIsDone ] = useState(false);
 
   return (
@@ -58,7 +59,7 @@ export default function FocusModal({
             onPress();
             backButtonCallback();
           }}
-          icon={<Ionicons name="close" size={64} color={TEXT_COLOR} />}
+          icon={<Ionicons name="close" size={64} color={colors.text} />}
         />
       )}
     >
