@@ -7,16 +7,25 @@ import { PRIMARY_YELLOW } from "@/constants/styles";
 
 import { GameType } from "@/types/data";
 
-// Header button that opens the match history for a game.
+// Header button that opens the match history for a game. Tic-Tac-Toe's history
+// is an entry in its drawer; the other games use the shared match-history route.
 export default function HistoryButton({ game }: { game: GameType }) {
   const router = useRouter();
+
+  const handlePress = () => {
+    if (game === "tic-tac-toe") {
+      router.navigate("/games/tic-tac-toe/match-history");
+    } else {
+      router.push({ pathname: "/games/match-history", params: { game } });
+    }
+  };
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Match history"
       hitSlop={12}
-      onPress={() => router.push({ pathname: "/games/match-history", params: { game } })}
+      onPress={handlePress}
     >
       <MaterialCommunityIcons name="history" size={26} color={PRIMARY_YELLOW} />
     </Pressable>

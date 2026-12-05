@@ -15,7 +15,10 @@ export default function GamesLayout() {
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
         }}
-      />
+      >
+        {/* Tic-Tac-Toe's drawer supplies its own header. */}
+        <Stack.Screen name="tic-tac-toe" options={{ headerShown: false }} />
+      </Stack>
     </GamesProvider>
   );
 }
