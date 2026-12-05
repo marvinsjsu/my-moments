@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import useCachedResources from "@/hooks/useCachedResources";
-import { CHROME_COLOR, PRIMARY_YELLOW, TEXT_COLOR } from "@/constants/styles";
+import { CHROME_COLOR, PRIMARY_COLOR, TEXT_COLOR } from "@/constants/styles";
 
 // The app is always dark and does not follow the system color scheme.
 // Screens draw the purple gradient themselves; these colors cover the
@@ -12,7 +12,7 @@ const THEME: Theme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    primary: PRIMARY_YELLOW,
+    primary: PRIMARY_COLOR,
     background: CHROME_COLOR,
     card: CHROME_COLOR,
     text: TEXT_COLOR,

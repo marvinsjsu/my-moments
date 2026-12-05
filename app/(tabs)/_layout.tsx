@@ -3,7 +3,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 
 import { DailyEntriesProvider } from "@/context/DailyEntriesContext";
-import { CHROME_COLOR, PRIMARY_YELLOW, SECONDARY_YELLOW } from "@/constants/styles";
+import { CHROME_COLOR, PRIMARY_COLOR, SECONDARY_COLOR } from "@/constants/styles";
 
 // The tab bar hands icons a color typed as React Native's internal ColorValue,
 // which @expo/vector-icons' prop type rejects. At runtime it is a plain string,
@@ -16,8 +16,8 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           tabBarStyle: { backgroundColor: CHROME_COLOR, borderTopColor: CHROME_COLOR },
-          tabBarActiveTintColor: PRIMARY_YELLOW,
-          tabBarInactiveTintColor: SECONDARY_YELLOW,
+          tabBarActiveTintColor: PRIMARY_COLOR,
+          tabBarInactiveTintColor: SECONDARY_COLOR,
         }}
       >
         <Tabs.Screen

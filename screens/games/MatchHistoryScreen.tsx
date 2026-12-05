@@ -7,7 +7,7 @@ import Accordion from "@/components/styled/Accordion";
 import { useGames } from "@/context/GamesContext";
 import { groupMatchesByDay } from "@/utils/games";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 import { GameType } from "@/types/data";
 
@@ -49,7 +49,7 @@ export default function MatchHistoryScreen({ game: gameProp }: { game?: GameType
           onPress={handlePressClear}
           style={styles.clear}
         >
-          <MaterialCommunityIcons name="trash-can-outline" size={28} color={PRIMARY_YELLOW} />
+          <MaterialCommunityIcons name="trash-can-outline" size={28} color={PRIMARY_COLOR} />
         </Pressable>
       )}
     </GradientBackground>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 20,
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
   clear: {
     alignSelf: "center",

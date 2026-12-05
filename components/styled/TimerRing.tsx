@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
-import { PRIMARY_YELLOW, RING_TRACK_COLOR } from "../../constants/styles";
+import { PRIMARY_COLOR, RING_TRACK_COLOR } from "../../constants/styles";
 
 const PULSE_COUNT = 3;
 const PULSE_HALF_MS = 300;
@@ -79,7 +79,7 @@ export default function TimerRing({
             cx={center}
             cy={center}
             r={radius}
-            stroke={PRIMARY_YELLOW}
+            stroke={PRIMARY_COLOR}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={`${circumference} ${circumference}`}

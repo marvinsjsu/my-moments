@@ -16,7 +16,7 @@ import {
 } from "@/utils/games";
 import AnimatedWinner from "@/components/styled/AnimatedWinner";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { CHROME_COLOR, PRIMARY_YELLOW } from "@/constants/styles";
+import { CHROME_COLOR, CONNECT_FOUR_BOARD_COLOR, PRIMARY_COLOR } from "@/constants/styles";
 
 const BOARD_PADDING = 8;
 const BOARD_WIDTH = Dimensions.get("window").width * 0.94;
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   bannerText: {
     fontSize: 24,
     fontWeight: "bold",
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
   chip: {
     width: 24,
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     width: BOARD_WIDTH,
     padding: BOARD_PADDING,
     borderRadius: 8,
-    backgroundColor: PRIMARY_YELLOW,
+    backgroundColor: CONNECT_FOUR_BOARD_COLOR,
   },
   column: {
     width: COLUMN_WIDTH,

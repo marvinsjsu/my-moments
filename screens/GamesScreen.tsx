@@ -4,7 +4,7 @@ import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 export default function GamesScreen() {
   const router = useRouter();
@@ -16,7 +16,7 @@ export default function GamesScreen() {
         style={styles.gameLink}
         onPress={() => router.push("/games/tic-tac-toe")}
       >
-        <MaterialCommunityIcons name="dots-grid" size={84} color={PRIMARY_YELLOW} />
+        <MaterialCommunityIcons name="dots-grid" size={84} color={PRIMARY_COLOR} />
         <Text style={styles.linkText}>tic-tac-toe</Text>
       </Pressable>
       <Pressable
@@ -24,7 +24,7 @@ export default function GamesScreen() {
         style={styles.gameLink}
         onPress={() => router.push("/games/connect-four")}
       >
-        <MaterialCommunityIcons name="circle-slice-4" size={84} color={PRIMARY_YELLOW} />
+        <MaterialCommunityIcons name="circle-slice-4" size={84} color={PRIMARY_COLOR} />
         <Text style={styles.linkText}>connect-four</Text>
       </Pressable>
       <Pressable
@@ -32,7 +32,7 @@ export default function GamesScreen() {
         style={styles.gameLink}
         onPress={() => router.push("/games/mad-libs")}
       >
-        <FontAwesome5 name="book-open" size={52} color={PRIMARY_YELLOW} />
+        <FontAwesome5 name="book-open" size={52} color={PRIMARY_COLOR} />
         <Text style={styles.linkText}>mad-libs</Text>
       </Pressable>
     </GradientBackground>
@@ -54,6 +54,6 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 18,
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
 });

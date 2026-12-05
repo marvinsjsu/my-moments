@@ -9,7 +9,7 @@ import useWinningPop from "@/hooks/useWinningPop";
 import { Cell, getTicTacToeWinner } from "@/utils/games";
 import AnimatedWinner from "@/components/styled/AnimatedWinner";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_COLOR } from "@/constants/styles";
 
 const BOARD_SIZE = Math.min(320, Dimensions.get("window").width * 0.9);
 const CELL_SIZE = BOARD_SIZE / 3;
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   bannerText: {
     fontSize: 24,
     fontWeight: "bold",
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
   board: {
     flexDirection: "row",
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     width: BOARD_SIZE,
     height: BOARD_SIZE,
     borderWidth: 1,
-    borderColor: PRIMARY_YELLOW,
+    borderColor: PRIMARY_COLOR,
     borderRadius: 8,
     overflow: "hidden",
   },
@@ -118,15 +118,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: PRIMARY_YELLOW,
+    borderColor: PRIMARY_COLOR,
   },
   winningCell: {
-    backgroundColor: "rgba(255, 211, 61, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
   },
   mark: {
     fontSize: 40,
     fontWeight: "bold",
-    color: PRIMARY_YELLOW,
+    color: PRIMARY_COLOR,
   },
   controls: {
     height: 80,
