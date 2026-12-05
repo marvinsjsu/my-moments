@@ -5,12 +5,20 @@ import { SansProBoldText, SansProText } from "./SansProText";
 import { useAppTheme } from "@/context/ThemeContext";
 import { getMonthGrid } from "@/utils/calendar";
 import { hasContent } from "@/utils/dailyEntries";
-import { formatClockTime12, getDate } from "@/utils/time";
+import { formatClockTime12, formatDayHeading, getDate } from "@/utils/time";
 
 import { DailyEntries, GratitudeFormData, TodayGreatFormData } from "@/types/data";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const CALENDAR_WIDTH = 320;
+
+// The selected day's details: text is twice React Native's 14px default with a
+// 1.5x line height; the date and section headings are 1.75x that text.
+const DETAIL_FONT_SIZE = 28;
+const DETAIL_LINE_HEIGHT = DETAIL_FONT_SIZE * 1.5;
+const HEADING_FONT_SIZE = DETAIL_FONT_SIZE * 1.75;
+// Space between the calendar grid and the date (1.5x the former 16px).
+const DETAIL_MARGIN_TOP = 24;
 
 type Props = {
   entries: DailyEntries,
@@ -92,47 +100,47 @@ export default function JournalCalendar({ entries }: Props) {
       ))}
 
       <View style={styles.detail}>
-        <SansProBoldText>{selected}</SansProBoldText>
+        <SansProBoldText style={styles.heading}>{formatDayHeading(selected)}</SansProBoldText>
         {!hasContent(entry) && (
-          <SansProText>No entry for this day.</SansProText>
+          <SansProText style={styles.text}>No entry for this day.</SansProText>
         )}
         {gratitude.length > 0 && (
           <>
-            <SansProBoldText style={styles.label}>Grateful for</SansProBoldText>
+            <SansProBoldText style={[styles.heading, styles.label]}>Grateful for</SansProBoldText>
             {gratitude.map((g, i) => (
-              <SansProText key={i}>{i + 1}. {g}</SansProText>
+              <SansProText key={i} style={styles.text}>{i + 1}. {g}</SansProText>
             ))}
           </>
         )}
         {great.length > 0 && (
           <>
-            <SansProBoldText style={styles.label}>Today would be great if</SansProBoldText>
+            <SansProBoldText style={[styles.heading, styles.label]}>Today would be great if</SansProBoldText>
             {great.map((g, i) => (
-              <SansProText key={i}>{i + 1}. {g}</SansProText>
+              <SansProText key={i} style={styles.text}>{i + 1}. {g}</SansProText>
             ))}
           </>
         )}
         {!!entry?.affirmation && (
           <>
-            <SansProBoldText style={styles.label}>Affirmation</SansProBoldText>
-            <SansProText>{entry.affirmation}</SansProText>
+            <SansProBoldText style={[styles.heading, styles.label]}>Affirmation</SansProBoldText>
+            <SansProText style={styles.text}>{entry.affirmation}</SansProText>
           </>
         )}
         {!!entry?.sleep && (
           <>
-            <SansProBoldText style={styles.label}>Sleep</SansProBoldText>
+            <SansProBoldText style={[styles.heading, styles.label]}>Sleep</SansProBoldText>
             {!!entry.sleep.bedtime && (
-              <SansProText>Went to sleep: {formatClockTime12(entry.sleep.bedtime)}</SansProText>
+              <SansProText style={styles.text}>Went to sleep: {formatClockTime12(entry.sleep.bedtime)}</SansProText>
             )}
             {!!entry.sleep.wakeTime && (
-              <SansProText>Woke up: {formatClockTime12(entry.sleep.wakeTime)}</SansProText>
+              <SansProText style={styles.text}>Woke up: {formatClockTime12(entry.sleep.wakeTime)}</SansProText>
             )}
           </>
         )}
         {!!entry?.journal && (
           <>
-            <SansProBoldText style={styles.label}>Journal</SansProBoldText>
-            <SansProText>{entry.journal}</SansProText>
+            <SansProBoldText style={[styles.heading, styles.label]}>Journal</SansProBoldText>
+            <SansProText style={styles.text}>{entry.journal}</SansProText>
           </>
         )}
       </View>
@@ -160,6 +168,8 @@ const styles = StyleSheet.create({
   },
   dayText: { fontFamily: "sanspro", fontSize: 16 },
   dot: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
-  detail: { marginTop: 16, gap: 4 },
-  label: { marginTop: 8 },
+  detail: { marginTop: DETAIL_MARGIN_TOP, gap: 4 },
+  heading: { fontSize: HEADING_FONT_SIZE, lineHeight: HEADING_FONT_SIZE * 1.2 },
+  text: { fontSize: DETAIL_FONT_SIZE, lineHeight: DETAIL_LINE_HEIGHT },
+  label: { marginTop: 16 },
 });

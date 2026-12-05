@@ -1,4 +1,5 @@
 import { FlowSteps } from "@/constants";
+import { JOURNAL_PLACEHOLDERS } from "@/constants/journalPrompts";
 import { DailyEntries, DailyEntry, GratitudeFormData, SleepTimes, TodayGreatFormData } from "@/types/data";
 import { formatLongDate } from "@/utils/time";
 
@@ -107,3 +108,14 @@ export const getCelebrationKind = (hasPastMemories: boolean, seenConfetti: boole
 // Whether a day has anything written, for the calendar's dots.
 export const hasContent = (entry?: DailyEntry): boolean =>
   !!entry && !!(entry.gratitude || entry.great || entry.affirmation || entry.journal || entry.sleep);
+
+// The Journal input's placeholder for a day ("YYYY-MM-DD"). The prompts rotate
+// one per calendar day, so it stays the same all day and changes at midnight.
+export const getJournalPlaceholder = (
+  dateKey: string,
+  prompts: readonly string[] = JOURNAL_PLACEHOLDERS,
+): string => {
+  const [ year, month, day ] = dateKey.split("-").map(Number);
+  const dayNumber = Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
+  return prompts[((dayNumber % prompts.length) + prompts.length) % prompts.length];
+};

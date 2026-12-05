@@ -48,6 +48,9 @@ type SwipeFlowProps<S extends string> = {
   // Whether the last step shows its swipe-down icon (Gratitude's Done step
   // doesn't). Defaults to true.
   showLastStepHint?: boolean,
+  // Steps laid out from the top of the screen (in normal flow, scrolling when
+  // taller than it) instead of vertically centered, e.g. the Journal calendar.
+  topAlignedSteps?: readonly S[],
 };
 
 // A vertical, swipe-driven sequence of steps (used by the Gratitude and
@@ -58,6 +61,7 @@ export default function SwipeFlow<S extends string>({
   renderStep,
   onLeaveForward,
   showLastStepHint = true,
+  topAlignedSteps,
 }: SwipeFlowProps<S>) {
   const { colors } = useAppTheme();
   const [ step, setStep ] = useState<S>(initialStep);
@@ -165,7 +169,7 @@ export default function SwipeFlow<S extends string>({
         <View style={styles.container}>
           <GestureDetector gesture={scrollNative}>
             <Animated.ScrollView
-              contentContainerStyle={styles.content}
+              contentContainerStyle={[styles.content, topAlignedSteps?.includes(step) && styles.contentTop]}
               keyboardShouldPersistTaps="handled"
               bounces={false}
               onScroll={onScroll}
@@ -201,6 +205,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 40,
+  },
+  contentTop: {
+    justifyContent: "flex-start",
   },
   step: {
     alignItems: "center",

@@ -7,6 +7,7 @@ import {
   getCelebrationKind,
   getInitialGratitudeStep,
   getInitialJournalStep,
+  getJournalPlaceholder,
   getPastMemories,
   hasContent,
   normalizeList,
@@ -14,6 +15,29 @@ import {
   normalizeText,
   pickRandom,
 } from "@/utils/dailyEntries";
+import { JOURNAL_PLACEHOLDERS } from "@/constants/journalPrompts";
+
+describe("getJournalPlaceholder", () => {
+  it("has at least seven prompts", () => {
+    expect(JOURNAL_PLACEHOLDERS.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it("is stable within a day and moves to the next prompt each day", () => {
+    const prompts = ["a", "b", "c"];
+    const day = getJournalPlaceholder("2026-12-05", prompts);
+    expect(getJournalPlaceholder("2026-12-05", prompts)).toBe(day);
+    const next = getJournalPlaceholder("2026-12-06", prompts);
+    expect(prompts.indexOf(next)).toBe((prompts.indexOf(day) + 1) % prompts.length);
+  });
+
+  it("cycles through every prompt across consecutive days, across month and year ends", () => {
+    const seen = new Set<string>();
+    for (let d = 25; d <= 31; d++) seen.add(getJournalPlaceholder(`2026-12-${d}`, ["a", "b", "c", "d", "e", "f", "g"]));
+    expect(seen.size).toBe(7);
+    expect(getJournalPlaceholder("2027-01-01", ["a", "b"]))
+      .not.toBe(getJournalPlaceholder("2026-12-31", ["a", "b"]));
+  });
+});
 
 describe("getCelebrationKind", () => {
   it("plays confetti on the first day until it has been seen, then the meme", () => {

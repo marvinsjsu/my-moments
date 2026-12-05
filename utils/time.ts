@@ -55,6 +55,12 @@ const WEEKDAY_NAMES = [
 // "Saturday", locale-independent like formatLongDate.
 export const formatWeekday = (date: Date) => WEEKDAY_NAMES[date.getDay()];
 
+// "2026-12-05" → "Saturday - December 5, 2026", the calendar detail heading.
+export const formatDayHeading = (dateKey: string) => {
+  const [ year, month, day ] = dateKey.split("-").map(Number);
+  return `${formatWeekday(new Date(year, month - 1, day))} - ${formatLongDate(dateKey)}`;
+};
+
 // A Date's local time as "HH:MM" (24-hour), the stored form of sleep times.
 export const formatClockTime = (date: Date) => `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 
