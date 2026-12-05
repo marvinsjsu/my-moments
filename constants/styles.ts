@@ -25,6 +25,9 @@ export const TEXT_COLOR = PRIMARY_YELLOW;
 export const PLACEHOLDER_COLOR = "rgba(255, 255, 255, 0.5)";
 export const INPUT_BORDER_COLOR = SECONDARY_YELLOW;
 
+// Unfilled part of the Focus timer's progress ring.
+export const RING_TRACK_COLOR = "rgba(255, 211, 61, 0.2)";
+
 export const STYLES = {
   borderRadius: 10,
 };
