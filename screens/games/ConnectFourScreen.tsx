@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack } from "expo-router";
 
 import HistoryButton from "@/components/buttons/HistoryButton";
 import ResetButton from "@/components/buttons/ResetButton";
 import { useGames } from "@/context/GamesContext";
+import useWinningPop from "@/hooks/useWinningPop";
 import {
   CONNECT_FOUR_COLS,
   CONNECT_FOUR_ROWS,
@@ -13,6 +14,7 @@ import {
   getConnectFourWinner,
   getDropRow,
 } from "@/utils/games";
+import AnimatedWinner from "@/components/styled/AnimatedWinner";
 import GradientBackground from "@/components/styled/GradientBackground";
 import { CHROME_COLOR, PRIMARY_YELLOW } from "@/constants/styles";
 
@@ -20,6 +22,10 @@ const BOARD_PADDING = 8;
 const BOARD_WIDTH = Dimensions.get("window").width * 0.94;
 const COLUMN_WIDTH = (BOARD_WIDTH - BOARD_PADDING * 2) / CONNECT_FOUR_COLS;
 const CELL_SIZE = COLUMN_WIDTH * 0.86;
+// Kept small so neighboring chips don't overlap much at the peak of the pop.
+const WINNING_CHIP_SCALE = 1.15;
+
+const cellIndex = (row: number, col: number) => row * CONNECT_FOUR_COLS + col;
 
 export default function ConnectFourScreen() {
   const { addMatch } = useGames();
@@ -29,6 +35,11 @@ export default function ConnectFourScreen() {
   const winner = useMemo(() => getConnectFourWinner(board), [board]);
   const isDraw = winner === null && board[0].every((cell) => cell !== null);
   const isOver = winner !== null || isDraw;
+  const chipScales = useWinningPop(
+    CONNECT_FOUR_ROWS * CONNECT_FOUR_COLS,
+    winner?.positions.map(({ row, col }) => cellIndex(row, col)) ?? [],
+    WINNING_CHIP_SCALE
+  );
 
   const handlePressColumn = (column: number) => {
     if (isOver) return;
@@ -56,18 +67,20 @@ export default function ConnectFourScreen() {
     setActivePlayer("red");
   };
 
-  const banner = winner
-    ? `${winner.player} wins! 🎉`
-    : isDraw
-      ? "no winner 😔"
-      : `${activePlayer}'s turn`;
-
   return (
     <GradientBackground style={styles.container}>
       <Stack.Screen options={{ title: "connect-four", headerRight: () => <HistoryButton game="connect-four" /> }} />
       <View style={styles.banner}>
-        {!isOver && <View style={[styles.chip, { backgroundColor: activePlayer }]} />}
-        <Text style={styles.bannerText} accessibilityLiveRegion="polite">{banner}</Text>
+        {winner ? (
+          <AnimatedWinner winner={winner.player} />
+        ) : (
+          <>
+            {!isDraw && <View style={[styles.chip, { backgroundColor: activePlayer }]} />}
+            <Text style={styles.bannerText} accessibilityLiveRegion="polite">
+              {isDraw ? "no winner 😔" : `${activePlayer}'s turn`}
+            </Text>
+          </>
+        )}
       </View>
       <View style={styles.board}>
         {Array.from({ length: CONNECT_FOUR_COLS }, (_, column) => (
@@ -85,12 +98,13 @@ export default function ConnectFourScreen() {
               );
 
               return (
-                <View
+                <Animated.View
                   key={row}
                   style={[
                     styles.cell,
                     value !== null && { backgroundColor: value },
                     isWinning && styles.winningCell,
+                    { transform: [{ scale: chipScales[cellIndex(row, column)] }] },
                   ]}
                 />
               );

@@ -4,6 +4,7 @@ import {
   Cell,
   createConnectFourBoard,
   getConnectFourWinner,
+  getCelebration,
   getDropRow,
   getTicTacToeWinner,
   groupMatchesByDay,
@@ -94,6 +95,24 @@ describe("Connect Four", () => {
     [4, 5, 6].forEach((c) => (board[4][c] = "R"));
     board[5][0] = "R";
     expect(getConnectFourWinner(board)).toBeNull();
+  });
+});
+
+describe("getCelebration", () => {
+  it("picks the first phrase and emoji when random returns 0", () => {
+    expect(getCelebration(() => 0)).toEqual({ phrase: "takes the win!", emoji: "🙌" });
+  });
+
+  it("stays in range when random returns its maximum", () => {
+    expect(getCelebration(() => 0.999999)).toEqual({ phrase: "wins!", emoji: "🕺" });
+  });
+
+  it("always returns a non-empty phrase and emoji", () => {
+    for (let i = 0; i < 50; i++) {
+      const { phrase, emoji } = getCelebration();
+      expect(phrase.length).toBeGreaterThan(0);
+      expect(emoji.length).toBeGreaterThan(0);
+    }
   });
 });
 
