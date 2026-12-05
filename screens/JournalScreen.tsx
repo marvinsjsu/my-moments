@@ -5,14 +5,13 @@ import DailyQuote from "../components/styled/DailyQuote";
 import GratitudeForm from "../components/forms/journal/GratitudeForm";
 import JournalForm from "../components/forms/journal/JournalForm";
 
-import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { GratitudeFormData, JournalFormData } from "../types/data";
 
 import { JournalSteps } from "../constants";
 import useThemeColors from "../hooks/useThemeColors";
 
 
-export default function JournalScreen({ navigation }: NativeStackHeaderProps) {
+export default function JournalScreen() {
 
   const colors = useThemeColors();
   const [ step, setStep ] = useState<JournalSteps>(JournalSteps.Start);

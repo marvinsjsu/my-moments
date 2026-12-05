@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "expo-router";
 
 import { SansProBoldText } from "./SansProText";
 import { getDailyQuote, getFallbackQuote, startJournalInit } from "../../storage/journal";
