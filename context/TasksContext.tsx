@@ -9,6 +9,7 @@ import React, {
 } from "react";
 
 import { getTasks, saveTasks } from "@/storage/tasks";
+import { isSorted, sortTasks, TASK_SORT_DELAY_MS } from "@/utils/tasks";
 
 import { TaskItem } from "@/types/data";
 
@@ -61,13 +62,25 @@ export function TasksProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [tasks, isLoaded]);
 
+  // Move completed tasks below open ones after a short delay, so the check
+  // is visible before the row moves. Any change restarts the delay, and the
+  // timer is cleared on unmount.
+  useEffect(() => {
+    if (isSorted(tasks)) return;
+
+    const timer = setTimeout(() => setTasks(sortTasks), TASK_SORT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [tasks]);
+
   const addTask = useCallback((title: string) => {
     const trimmed = title.trim();
     if (!trimmed) return;
 
     idCounter.current += 1;
     const id = `${Date.now()}-${idCounter.current}`;
-    setTasks((prev) => [{ id, title: trimmed, completed: false }, ...prev]);
+    const task = { id, title: trimmed, completed: false };
+    // Insert after the open tasks so the new task doesn't jump on the next sort.
+    setTasks((prev) => sortTasks([...prev, task]));
   }, []);
 
   const toggleTask = useCallback((id: string) => {
