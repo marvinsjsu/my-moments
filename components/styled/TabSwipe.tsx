@@ -16,7 +16,7 @@ const FAIL_OFFSET_Y = 20;
 
 // The slice of the tab navigator's navigation prop this component uses.
 type TabNavigation = {
-  getState: () => { routes: readonly { name: string }[] },
+  getState: () => { routeNames: readonly string[] },
   navigate: (name: string) => void,
 };
 
@@ -31,7 +31,9 @@ type TabSwipeProps = {
 // ends.
 export default function TabSwipe({ routeName, navigation, children }: TabSwipeProps) {
   const goTo = (direction: 1 | -1) => {
-    const tabs = navigation.getState().routes.map((route) => route.name);
+    // `routeNames` lists every tab in tab-bar order. `routes` would only list the
+    // tabs visited so far, since unvisited tabs aren't loaded yet.
+    const tabs = navigation.getState().routeNames;
     const target = getAdjacentTab(tabs, routeName, direction);
     if (target) navigation.navigate(target);
   };
