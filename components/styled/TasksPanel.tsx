@@ -93,10 +93,12 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     color: TEXT_COLOR,
-    fontSize: 20,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: INPUT_BORDER_COLOR,
+    height: 48,
+    fontSize: 18,
+    paddingHorizontal: 8,
+    borderWidth: 2,
+    borderColor: INPUT_BORDER_COLOR,
+    borderRadius: 8,
   },
   empty: {
     color: PLACEHOLDER_COLOR,
