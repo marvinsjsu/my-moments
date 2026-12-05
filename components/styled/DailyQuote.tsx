@@ -53,13 +53,16 @@ const styles = StyleSheet.create({
     padding: 10,
     margin: 10,
   },
+  // 1.25x the base sizes (24 / 16).
   quote: {
-    fontSize: 24,
+    fontSize: 30,
+    lineHeight: 38,
     fontWeight: "700",
     fontFamily: "sans3-italic",
   },
   author: {
-    fontSize: 16,
+    fontSize: 20,
+    marginTop: 8,
     fontWeight: "500",
     textAlign: "right",
   }

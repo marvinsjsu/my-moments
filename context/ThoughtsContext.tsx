@@ -8,6 +8,7 @@ import React, {
 } from "react";
 
 import { getThoughts, saveThoughts } from "@/storage/thoughts";
+import { normalizeGratitude, normalizeJournal } from "@/utils/thoughts";
 import { getDate } from "@/utils/time";
 
 import { GratitudeFormData, ThoughtEntries, ThoughtEntry } from "@/types/data";
@@ -67,13 +68,22 @@ export function ThoughtsProvider({ children }: { children: React.ReactNode }) {
     setEntries((prev) => ({ ...prev, [key]: patch(prev[key] ?? { date: key }) }));
   }, [isLoaded]);
 
+  // Blank values clear the field, so emptying a step removes it from the entry.
   const saveGratitude = useCallback(
-    (gratitude: GratitudeFormData) => updateToday((day) => ({ ...day, gratitude })),
+    (data: GratitudeFormData) => updateToday((day) => {
+      const next = { ...day, gratitude: normalizeGratitude(data) };
+      if (!next.gratitude) delete next.gratitude;
+      return next;
+    }),
     [updateToday]
   );
 
   const saveJournal = useCallback(
-    (journal: string) => updateToday((day) => ({ ...day, journal })),
+    (text: string) => updateToday((day) => {
+      const next = { ...day, journal: normalizeJournal(text) };
+      if (!next.journal) delete next.journal;
+      return next;
+    }),
     [updateToday]
   );
 
