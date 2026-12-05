@@ -7,6 +7,8 @@ export enum DataKeys {
   // Daily entries for the Gratitude and Journal tabs. The value predates the
   // rename from "Thoughts" and is kept so existing data still loads.
   DailyEntriesData = "thoughts-data",
+  // Set once the first-day confetti on Gratitude's Done step has played.
+  SeenFirstDayConfetti = "seen-first-day-confetti",
 };
 
 export enum JournalDataKeys {

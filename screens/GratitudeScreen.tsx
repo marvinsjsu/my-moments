@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import Confetti from "@/components/styled/Confetti";
 import DailyQuote from "@/components/styled/DailyQuote";
@@ -10,30 +10,47 @@ import GratitudeForm from "@/components/forms/gratitude/GratitudeForm";
 import TodayGreatForm from "@/components/forms/gratitude/TodayGreatForm";
 import { useDailyEntries } from "@/context/DailyEntriesContext";
 import { FlowSteps } from "@/constants";
+import { getSeenFirstDayConfetti, setSeenFirstDayConfetti } from "@/storage/celebration";
 import { DailyEntry, GratitudeFormData, TodayGreatFormData } from "@/types/data";
 import {
+  CelebrationKind,
   EMPTY_GRATITUDE,
   EMPTY_TODAY_GREAT,
   GRATITUDE_STEPS,
   formatPastMemory,
+  getCelebrationKind,
   getInitialGratitudeStep,
   getPastMemories,
   pickRandom,
 } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
 
-// Waits for the stored entries, then mounts the flow so its initial step and
-// drafts can be read from today's entry.
+// Waits for the stored entries and the confetti flag, then mounts the flow so
+// its initial step and drafts can be read from today's entry.
 export default function GratitudeScreen() {
   const { entries, isLoaded } = useDailyEntries();
+  const [ seenConfetti, setSeenConfetti ] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    getSeenFirstDayConfetti().then(setSeenConfetti);
+  }, []);
+
   return (
     <GradientBackground>
-      {isLoaded && <GratitudeFlow today={entries[getDate()]} />}
+      {isLoaded && seenConfetti !== null && (
+        <GratitudeFlow today={entries[getDate()]} initialSeenConfetti={seenConfetti} />
+      )}
     </GradientBackground>
   );
 }
 
-function GratitudeFlow({ today }: { today?: DailyEntry }) {
+type GratitudeFlowProps = {
+  today?: DailyEntry,
+  // Whether the first-day confetti has ever played, as stored.
+  initialSeenConfetti: boolean,
+};
+
+function GratitudeFlow({ today, initialSeenConfetti }: GratitudeFlowProps) {
   const { entries, saveGratitude, saveTodayGreat, saveAffirmation } = useDailyEntries();
   // Today's values as typed, prefilled from what is saved.
   const [ gratitudeDraft, setGratitudeDraft ] = useState<GratitudeFormData>(
@@ -44,8 +61,10 @@ function GratitudeFlow({ today }: { today?: DailyEntry }) {
   );
   const [ affirmationDraft, setAffirmationDraft ] = useState(() => today?.affirmation ?? "");
   // Chosen on each swipe up past the affirmation; `id` remounts the confetti
-  // so it plays again on a repeat swipe.
+  // so a new burst starts with each celebration.
   const [ celebration, setCelebration ] = useState<Celebration | null>(null);
+  // The confetti plays once ever; later first-day swipes show the meme.
+  const seenConfetti = useRef(initialSeenConfetti);
 
   // Each step saves when the user swipes up past it.
   const onLeaveForward = (step: FlowSteps) => {
@@ -56,9 +75,14 @@ function GratitudeFlow({ today }: { today?: DailyEntry }) {
       // Only earlier days count, so today's entry never makes it "not first".
       const memories = getPastMemories(entries, getDate());
       const memory = pickRandom(memories);
+      const kind = getCelebrationKind(memories.length > 0, seenConfetti.current);
+      if (kind === "confetti") {
+        seenConfetti.current = true;
+        setSeenFirstDayConfetti();
+      }
       setCelebration((prev) => ({
         id: (prev?.id ?? 0) + 1,
-        isFirstDay: memories.length === 0,
+        kind,
         memory: memory && formatPastMemory(memory),
       }));
     }
@@ -83,7 +107,7 @@ function GratitudeFlow({ today }: { today?: DailyEntry }) {
         return <AffirmationForm value={affirmationDraft} onChange={onAffirmationChange} />;
       case FlowSteps.Done:
         return celebration && (
-          <GratitudeCelebration isFirstDay={celebration.isFirstDay} memory={celebration.memory} />
+          <GratitudeCelebration kind={celebration.kind} memory={celebration.memory} />
         );
       default:
         return null;
@@ -100,13 +124,13 @@ function GratitudeFlow({ today }: { today?: DailyEntry }) {
         showLastStepHint={false}
       />
       {/* Over the whole screen, outside the step's scroll view, so nothing clips it. */}
-      {celebration?.isFirstDay && <Confetti key={celebration.id} />}
+      {celebration?.kind === "confetti" && <Confetti key={celebration.id} />}
     </>
   );
 }
 
 type Celebration = {
   id: number,
-  isFirstDay: boolean,
+  kind: CelebrationKind,
   memory?: string,
 };

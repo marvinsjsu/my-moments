@@ -4,6 +4,7 @@ import {
   JOURNAL_STEPS,
   formatPastMemory,
   getAdjacentStep,
+  getCelebrationKind,
   getInitialGratitudeStep,
   getInitialJournalStep,
   getPastMemories,
@@ -12,6 +13,18 @@ import {
   normalizeText,
   pickRandom,
 } from "@/utils/dailyEntries";
+
+describe("getCelebrationKind", () => {
+  it("plays confetti on the first day until it has been seen, then the meme", () => {
+    expect(getCelebrationKind(false, false)).toBe("confetti");
+    expect(getCelebrationKind(false, true)).toBe("meme");
+  });
+
+  it("shows a past memory whenever there is one, seen or not", () => {
+    expect(getCelebrationKind(true, false)).toBe("memory");
+    expect(getCelebrationKind(true, true)).toBe("memory");
+  });
+});
 
 describe("getPastMemories", () => {
   const today = "2026-12-05";
