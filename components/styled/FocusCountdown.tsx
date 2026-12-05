@@ -4,6 +4,7 @@ import { FontAwesome5 } from "@expo/vector-icons";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 import TimerRing from "./TimerRing";
+import FocusTask from "./FocusTask";
 import { useCountdown } from "../../hooks/useCountdown";
 
 import { countdownDisplay } from "../../utils/time";
@@ -89,7 +90,10 @@ export default function FocusCountdown({ activity, onComplete, onDone }: FocusCo
 
   return (
     <View style={styles.container}>
-      <Text style={styles.activity}>{activity}</Text>
+      <View style={styles.header}>
+        <Text style={styles.activity}>{activity}</Text>
+        <FocusTask />
+      </View>
       <TimerRing progress={progress} pulse={isComplete} onPulseEnd={onDone}>
         <Text
           style={styles.countdown}
@@ -151,6 +155,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: 40,
+  },
+  header: {
+    width: "100%",
+    alignItems: "center",
+    gap: 12,
   },
   activity: {
     color: TEXT_COLOR,
