@@ -1,0 +1,64 @@
+import { Tabs } from "expo-router/js-tabs";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+// The tab bar hands icons a color typed as React Native's internal ColorValue,
+// which @expo/vector-icons' prop type rejects. At runtime it is a plain string,
+// hence the `color as string` casts below.
+export default function TabLayout() {
+  return (
+    <Tabs screenOptions={{ headerShown: false }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Thoughts",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "cloud" : "cloud-outline"}
+              color={color as string}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="focus"
+        options={{
+          title: "Focus",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "radio-button-on" : "radio-button-on-outline"}
+              color={color as string}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="games"
+        options={{
+          title: "Games",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "dice" : "dice-outline"}
+              color={color as string}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="about"
+        options={{
+          title: "About",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "information-circle" : "information-circle-outline"}
+              color={color as string}
+              size={24}
+            />
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}
