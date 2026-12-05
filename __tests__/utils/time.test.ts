@@ -74,9 +74,9 @@ describe("countdownDisplay", () => {
 });
 
 describe("formatWeekdayDate", () => {
-  it("shows the weekday and a short month", () => {
-    expect(formatWeekdayDate(new Date(2026, 11, 5))).toBe("Saturday, Dec 5, 2026");
-    expect(formatWeekdayDate(new Date(2027, 0, 31))).toBe("Sunday, Jan 31, 2027");
+  it("shows the weekday and the full month", () => {
+    expect(formatWeekdayDate(new Date(2026, 11, 5))).toBe("Saturday, December 5, 2026");
+    expect(formatWeekdayDate(new Date(2027, 0, 31))).toBe("Sunday, January 31, 2027");
   });
 });
 
