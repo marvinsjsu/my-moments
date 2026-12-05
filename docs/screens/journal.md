@@ -29,7 +29,7 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
 3. **Calendar:** a month grid with previous/next arrows, pinned at the top of the screen, 16px below the top safe-area inset so it clears the status bar and Dynamic Island (SwipeFlow's `pinnedSteps`). The grid stays put; only the selected day's details below it scroll, in a `SwipeFlowScrollView` that reports its position to the flow, so swiping down to go back works once the details are scrolled to the top.
    - Today has a border, and days with anything written (gratitudes, "today great" answers, affirmation, sleep times or journal) have a dot.
    - Tapping a day shows everything written that day below the grid: gratitudes, "Today would be great if", the affirmation, sleep times and the journal text.
-   - The details start 24px below the grid with the day, e.g. "Saturday - December 5, 2026". Text is 21px (1.5x the 14px default) with a 31.5px line height; the date and section headings are 36.75px (1.75x the text).
+   - The details start 24px below the grid with the day, e.g. "Saturday - December 5, 2026". Text is 21px (1.5x the 14px default) with a 31.5px line height; the date and section headings are about 27.6px (1.3125x the text). The details scroll without a visible scroll bar.
 
 Below each step is a 54px swipe icon at 20% opacity: `gesture-swipe-up` on Sleep and Journal, `gesture-swipe-down` on the Calendar.
 
@@ -45,7 +45,7 @@ Data is stored in the same daily entry as the Gratitude steps; see [gratitude.md
 
 ## Changelog
 
-- 2026-12-05: The Journal placeholder rotates daily through eight prompts. The calendar is pinned at the top, below the safe-area inset, and only the day's details scroll; its details are larger (21px text, 36.75px headings) and the date reads "Saturday - December 5, 2026" (Trello 1sQlwhYb).
+- 2026-12-05: The Journal placeholder rotates daily through eight prompts. The calendar is pinned at the top, below the safe-area inset, and only the day's details scroll; its details are larger (21px text, 36.75px headings) and the date reads "Saturday - December 5, 2026" (Trello 1sQlwhYb). Later the same day, headings shrank 0.75x to about 27.6px and the details' scroll bar was hidden.
 
 - 2026-12-05: Sleep time fields lost their underline; on iOS the compact picker is replaced by plain text that opens a time wheel in a bottom sheet (Trello JWSFxdVs).
 

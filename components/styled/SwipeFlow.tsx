@@ -70,21 +70,36 @@ const FlowScrollContext = createContext<FlowScroll | null>(null);
 type SwipeFlowScrollViewProps = {
   style?: StyleProp<ViewStyle>,
   contentContainerStyle?: StyleProp<ViewStyle>,
+  showsVerticalScrollIndicator?: boolean,
   children: React.ReactNode,
 };
 
 // The scrolling part of a pinned step. Swipes change step only once it is
 // scrolled to the matching edge, like the flow's own page scroll.
-export function SwipeFlowScrollView({ style, contentContainerStyle, children }: SwipeFlowScrollViewProps) {
+export function SwipeFlowScrollView({
+  style,
+  contentContainerStyle,
+  showsVerticalScrollIndicator,
+  children,
+}: SwipeFlowScrollViewProps) {
   const flowScroll = useContext(FlowScrollContext);
   if (!flowScroll) {
-    return <ScrollView style={style} contentContainerStyle={contentContainerStyle}>{children}</ScrollView>;
+    return (
+      <ScrollView
+        style={style}
+        contentContainerStyle={contentContainerStyle}
+        showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+      >
+        {children}
+      </ScrollView>
+    );
   }
   return (
     <GestureDetector gesture={flowScroll.gesture}>
       <Animated.ScrollView
         style={style}
         contentContainerStyle={contentContainerStyle}
+        showsVerticalScrollIndicator={showsVerticalScrollIndicator}
         {...flowScroll.scrollProps}
       >
         {children}

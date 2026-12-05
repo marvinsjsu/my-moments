@@ -14,10 +14,11 @@ const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const CALENDAR_WIDTH = 320;
 
 // The selected day's details: text is 1.5x React Native's 14px default with a
-// 1.5x line height; the date and section headings are 1.75x that text.
+// 1.5x line height; the date and section headings are 1.3125x that text
+// (0.75x of the former 1.75x).
 const DETAIL_FONT_SIZE = 21;
 const DETAIL_LINE_HEIGHT = DETAIL_FONT_SIZE * 1.5;
-const HEADING_FONT_SIZE = DETAIL_FONT_SIZE * 1.75;
+const HEADING_FONT_SIZE = DETAIL_FONT_SIZE * 1.75 * 0.75;
 // Space between the calendar grid and the date (1.5x the former 16px).
 const DETAIL_MARGIN_TOP = 24;
 
@@ -101,7 +102,11 @@ export default function JournalCalendar({ entries }: Props) {
       ))}
 
       {/* Only the details scroll; the month grid above stays put. */}
-      <SwipeFlowScrollView style={styles.detailScroll} contentContainerStyle={styles.detail}>
+      <SwipeFlowScrollView
+        style={styles.detailScroll}
+        contentContainerStyle={styles.detail}
+        showsVerticalScrollIndicator={false}
+      >
         <SansProBoldText style={styles.heading}>{formatDayHeading(selected)}</SansProBoldText>
         {!hasContent(entry) && (
           <SansProText style={styles.text}>No entry for this day.</SansProText>
