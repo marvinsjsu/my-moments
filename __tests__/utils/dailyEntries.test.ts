@@ -2,13 +2,66 @@ import { FlowSteps } from "@/constants";
 import {
   GRATITUDE_STEPS,
   JOURNAL_STEPS,
+  formatPastMemory,
   getAdjacentStep,
   getInitialGratitudeStep,
   getInitialJournalStep,
+  getPastMemories,
   hasContent,
   normalizeList,
   normalizeText,
+  pickRandom,
 } from "@/utils/dailyEntries";
+
+describe("getPastMemories", () => {
+  const today = "2026-12-05";
+
+  it("is empty on the first day, even when today has entries", () => {
+    expect(getPastMemories({}, today)).toEqual([]);
+    expect(getPastMemories({ [today]: { date: today, gratitude, affirmation: "I am" } }, today)).toEqual([]);
+  });
+
+  it("ignores days with only 'today great' or a journal, and blank answers", () => {
+    const entries = {
+      "2026-12-01": { date: "2026-12-01", great, journal: "x" },
+      "2026-12-02": { date: "2026-12-02", affirmation: "  " },
+    };
+    expect(getPastMemories(entries, today)).toEqual([]);
+  });
+
+  it("lists earlier gratitude answers and affirmations, oldest day first", () => {
+    const entries = {
+      [today]: { date: today, affirmation: "today" },
+      "2026-12-04": { date: "2026-12-04", affirmation: " I am calm " },
+      "2026-12-03": {
+        date: "2026-12-03",
+        gratitude: { gratitude1: "tea", gratitude2: "", gratitude3: " friends " },
+      },
+    };
+    expect(getPastMemories(entries, today)).toEqual([
+      { date: "2026-12-03", kind: "gratitude", text: "tea" },
+      { date: "2026-12-03", kind: "gratitude", text: "friends" },
+      { date: "2026-12-04", kind: "affirmation", text: "I am calm" },
+    ]);
+  });
+});
+
+describe("pickRandom", () => {
+  it("returns undefined for no items, else the item at random() * length", () => {
+    expect(pickRandom([], () => 0)).toBeUndefined();
+    expect(pickRandom(["a", "b", "c"], () => 0)).toBe("a");
+    expect(pickRandom(["a", "b", "c"], () => 0.99)).toBe("c");
+  });
+});
+
+describe("formatPastMemory", () => {
+  it("phrases a gratitude answer and an affirmation", () => {
+    expect(formatPastMemory({ date: "2026-12-03", kind: "gratitude", text: "tea" }))
+      .toBe("On December 3, 2026, I was grateful for tea");
+    expect(formatPastMemory({ date: "2026-01-14", kind: "affirmation", text: "I am calm" }))
+      .toBe("On January 14, 2026, I am calm");
+  });
+});
 
 const date = "2026-12-05";
 const gratitude = { gratitude1: "a", gratitude2: "", gratitude3: "" };
@@ -44,16 +97,18 @@ describe("getAdjacentStep", () => {
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Start, 1)).toBe(FlowSteps.Gratitude);
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Gratitude, 1)).toBe(FlowSteps.Great);
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Great, 1)).toBe(FlowSteps.Affirmation);
+    expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Affirmation, 1)).toBe(FlowSteps.Done);
   });
 
   it("walks back with swipe down", () => {
+    expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Done, -1)).toBe(FlowSteps.Affirmation);
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Affirmation, -1)).toBe(FlowSteps.Great);
     expect(getAdjacentStep(JOURNAL_STEPS, FlowSteps.Calendar, -1)).toBe(FlowSteps.Journal);
   });
 
   it("returns null past either end, or for a step not in the flow", () => {
     expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Start, -1)).toBeNull();
-    expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Affirmation, 1)).toBeNull();
+    expect(getAdjacentStep(GRATITUDE_STEPS, FlowSteps.Done, 1)).toBeNull();
     expect(getAdjacentStep(JOURNAL_STEPS, FlowSteps.Calendar, 1)).toBeNull();
     expect(getAdjacentStep(JOURNAL_STEPS, FlowSteps.Gratitude, 1)).toBeNull();
   });

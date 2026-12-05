@@ -1,4 +1,11 @@
-import { countdownDisplay, formatDateKey, getDate, secondsToMinutes } from "@/utils/time";
+import { countdownDisplay, formatDateKey, formatLongDate, getDate, secondsToMinutes } from "@/utils/time";
+
+describe("formatLongDate", () => {
+  it("spells out a day key", () => {
+    expect(formatLongDate("2026-12-03")).toBe("December 3, 2026");
+    expect(formatLongDate("2027-01-31")).toBe("January 31, 2027");
+  });
+});
 
 describe("formatDateKey", () => {
   it("zero-pads month and day", () => {

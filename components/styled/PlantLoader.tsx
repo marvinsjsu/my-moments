@@ -23,14 +23,23 @@ const END_HOLD = 1.1;
 const END = 1.25;
 const CYCLE_MS = 2800;
 
-// A seedling growing out of a pot, on a loop. Shown while the daily quote loads.
-export default function PlantLoader() {
+type PlantLoaderProps = {
+  // Grow once and stay grown (the Gratitude celebration) instead of looping.
+  once?: boolean,
+};
+
+// A seedling growing out of a pot, on a loop while the daily quote loads, or
+// once on the Gratitude celebration.
+export default function PlantLoader({ once = false }: PlantLoaderProps) {
   const progress = useSharedValue(0);
 
   useEffect(() => {
-    progress.set(withRepeat(withTiming(END, { duration: CYCLE_MS, easing: Easing.linear }), -1, false));
+    // The fade-out starts after 1, so stopping at 1 leaves the plant grown.
+    progress.set(once
+      ? withTiming(1, { duration: CYCLE_MS, easing: Easing.out(Easing.quad) })
+      : withRepeat(withTiming(END, { duration: CYCLE_MS, easing: Easing.linear }), -1, false));
     return () => cancelAnimation(progress);
-  }, [progress]);
+  }, [progress, once]);
 
   const plantStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.get(), [END_HOLD, END], [1, 0], Extrapolation.CLAMP),
@@ -46,8 +55,8 @@ export default function PlantLoader() {
     <View
       style={styles.container}
       accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel="Loading today's quote"
+      accessibilityRole={once ? "image" : "progressbar"}
+      accessibilityLabel={once ? "A growing plant" : "Loading today's quote"}
     >
       <Animated.View style={[styles.plant, plantStyle]}>
         <Animated.View style={[styles.stem, stemStyle]} />

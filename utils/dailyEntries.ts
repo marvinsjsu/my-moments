@@ -1,5 +1,6 @@
 import { FlowSteps } from "@/constants";
-import { DailyEntry, GratitudeFormData, TodayGreatFormData } from "@/types/data";
+import { DailyEntries, DailyEntry, GratitudeFormData, TodayGreatFormData } from "@/types/data";
+import { formatLongDate } from "@/utils/time";
 
 // The order each tab's steps are swiped through: up moves forward, down back.
 export const GRATITUDE_STEPS: readonly FlowSteps[] = [
@@ -7,6 +8,7 @@ export const GRATITUDE_STEPS: readonly FlowSteps[] = [
   FlowSteps.Gratitude,
   FlowSteps.Great,
   FlowSteps.Affirmation,
+  FlowSteps.Done,
 ];
 
 export const JOURNAL_STEPS: readonly FlowSteps[] = [
@@ -18,7 +20,8 @@ export const EMPTY_GRATITUDE: GratitudeFormData = { gratitude1: "", gratitude2: 
 export const EMPTY_TODAY_GREAT: TodayGreatFormData = { great1: "", great2: "", great3: "" };
 
 // Gratitude resumes on the step after the last one saved today, and stays on
-// the affirmation (the last step) once that is reached.
+// the affirmation once that is reached: the Done step's celebration only plays
+// on a swipe.
 export const getInitialGratitudeStep = (today?: DailyEntry): FlowSteps => {
   if (today?.affirmation || today?.great) return FlowSteps.Affirmation;
   if (today?.gratitude) return FlowSteps.Great;
@@ -46,6 +49,40 @@ export const normalizeList = <T extends Record<string, string>>(data: T): T | un
 };
 
 export const normalizeText = (text: string): string | undefined => text.trim() || undefined;
+
+// One gratitude answer or affirmation from an earlier day, shown on the Done step.
+export type PastMemory = {
+  date: string,
+  kind: "gratitude" | "affirmation",
+  text: string,
+};
+
+// Every non-blank gratitude answer and affirmation saved before `today` (a day
+// key), oldest day first. Empty on the user's first day.
+export const getPastMemories = (entries: DailyEntries, today: string): PastMemory[] =>
+  Object.keys(entries)
+    .filter((date) => date < today)
+    .sort()
+    .flatMap((date) => {
+      const { gratitude, affirmation } = entries[date];
+      const memories: PastMemory[] = Object.values(gratitude ?? {})
+        .map((text) => text.trim())
+        .filter(Boolean)
+        .map((text) => ({ date, kind: "gratitude", text }));
+      const affirmationText = affirmation?.trim();
+      if (affirmationText) memories.push({ date, kind: "affirmation", text: affirmationText });
+      return memories;
+    });
+
+// `random` is injectable for tests; it returns a number in [0, 1).
+export const pickRandom = <T>(items: readonly T[], random: () => number = Math.random): T | undefined =>
+  items.length ? items[Math.floor(random() * items.length)] : undefined;
+
+// "On December 3, 2026, I was grateful for …" or "On December 3, 2026, I am …".
+export const formatPastMemory = ({ date, kind, text }: PastMemory): string => {
+  const when = `On ${formatLongDate(date)}`;
+  return kind === "gratitude" ? `${when}, I was grateful for ${text}` : `${when}, ${text}`;
+};
 
 // Whether a day has anything written, for the calendar's dots.
 export const hasContent = (entry?: DailyEntry): boolean =>

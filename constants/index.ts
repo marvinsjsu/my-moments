@@ -25,6 +25,8 @@ export enum FlowSteps {
   Gratitude = "gratitude",
   Great = "great",
   Affirmation = "affirmation",
+  // Gratitude's celebration, reached by swiping up past the affirmation.
+  Done = "done",
   Journal = "journal",
   Calendar = "calendar",
 };

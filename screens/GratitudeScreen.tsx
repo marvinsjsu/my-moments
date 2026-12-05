@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 
+import Confetti from "@/components/styled/Confetti";
 import DailyQuote from "@/components/styled/DailyQuote";
 import GradientBackground from "@/components/styled/GradientBackground";
+import GratitudeCelebration from "@/components/styled/GratitudeCelebration";
 import SwipeFlow from "@/components/styled/SwipeFlow";
 import AffirmationForm from "@/components/forms/gratitude/AffirmationForm";
 import GratitudeForm from "@/components/forms/gratitude/GratitudeForm";
@@ -13,7 +15,10 @@ import {
   EMPTY_GRATITUDE,
   EMPTY_TODAY_GREAT,
   GRATITUDE_STEPS,
+  formatPastMemory,
   getInitialGratitudeStep,
+  getPastMemories,
+  pickRandom,
 } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
 
@@ -29,7 +34,7 @@ export default function GratitudeScreen() {
 }
 
 function GratitudeFlow({ today }: { today?: DailyEntry }) {
-  const { saveGratitude, saveTodayGreat, saveAffirmation } = useDailyEntries();
+  const { entries, saveGratitude, saveTodayGreat, saveAffirmation } = useDailyEntries();
   // Today's values as typed, prefilled from what is saved.
   const [ gratitudeDraft, setGratitudeDraft ] = useState<GratitudeFormData>(
     () => today?.gratitude ?? EMPTY_GRATITUDE
@@ -38,15 +43,29 @@ function GratitudeFlow({ today }: { today?: DailyEntry }) {
     () => today?.great ?? EMPTY_TODAY_GREAT
   );
   const [ affirmationDraft, setAffirmationDraft ] = useState(() => today?.affirmation ?? "");
+  // Chosen on each swipe up past the affirmation; `id` remounts the confetti
+  // so it plays again on a repeat swipe.
+  const [ celebration, setCelebration ] = useState<Celebration | null>(null);
 
-  // List steps save when the user swipes up past them.
+  // Each step saves when the user swipes up past it.
   const onLeaveForward = (step: FlowSteps) => {
     if (step === FlowSteps.Gratitude) saveGratitude(gratitudeDraft);
     if (step === FlowSteps.Great) saveTodayGreat(greatDraft);
+    if (step === FlowSteps.Affirmation) {
+      saveAffirmation(affirmationDraft);
+      // Only earlier days count, so today's entry never makes it "not first".
+      const memories = getPastMemories(entries, getDate());
+      const memory = pickRandom(memories);
+      setCelebration((prev) => ({
+        id: (prev?.id ?? 0) + 1,
+        isFirstDay: memories.length === 0,
+        memory: memory && formatPastMemory(memory),
+      }));
+    }
   };
 
-  // The affirmation is the last step, so there is no swipe up past it: it
-  // saves as it is typed (the context batches the writes).
+  // The affirmation also saves as it is typed (the context batches the
+  // writes), so it isn't lost if the user leaves without swiping.
   const onAffirmationChange = (text: string) => {
     setAffirmationDraft(text);
     saveAffirmation(text);
@@ -62,17 +81,31 @@ function GratitudeFlow({ today }: { today?: DailyEntry }) {
         return <TodayGreatForm values={greatDraft} onChange={setGreatDraft} />;
       case FlowSteps.Affirmation:
         return <AffirmationForm value={affirmationDraft} onChange={onAffirmationChange} />;
+      case FlowSteps.Done:
+        return celebration && (
+          <GratitudeCelebration isFirstDay={celebration.isFirstDay} memory={celebration.memory} />
+        );
       default:
         return null;
     }
   };
 
   return (
-    <SwipeFlow
-      steps={GRATITUDE_STEPS}
-      initialStep={getInitialGratitudeStep(today)}
-      renderStep={renderStep}
-      onLeaveForward={onLeaveForward}
-    />
+    <>
+      <SwipeFlow
+        steps={GRATITUDE_STEPS}
+        initialStep={getInitialGratitudeStep(today)}
+        renderStep={renderStep}
+        onLeaveForward={onLeaveForward}
+      />
+      {/* Over the whole screen, outside the step's scroll view, so nothing clips it. */}
+      {celebration?.isFirstDay && <Confetti key={celebration.id} />}
+    </>
   );
 }
+
+type Celebration = {
+  id: number,
+  isFirstDay: boolean,
+  memory?: string,
+};

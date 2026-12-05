@@ -36,6 +36,18 @@ export const formatDateKey = (date: Date) => {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 };
 
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+// "2026-12-03" → "December 3, 2026". Spelled out by hand so it doesn't depend
+// on the device locale or Intl support.
+export const formatLongDate = (dateKey: string) => {
+  const [ year, month, day ] = dateKey.split("-").map(Number);
+  return `${MONTH_NAMES[month - 1]} ${day}, ${year}`;
+};
+
 export const getDate = () => {
   return formatDateKey(new Date());
 };

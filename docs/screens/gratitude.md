@@ -11,7 +11,9 @@ The Gratitude tab (formerly "Thoughts") is a daily ritual: read a quote, write t
 | Swipe flow | `components/styled/SwipeFlow.tsx` (shared with Journal) |
 | State | `context/DailyEntriesContext.tsx`, provided by `app/(tabs)/_layout.tsx` |
 | Storage | `storage/dailyEntries.ts` (entries), `storage/journal.ts` (daily quote) |
-| Steps | `components/styled/DailyQuote.tsx` (with `PlantLoader.tsx`), `components/forms/gratitude/` (`GratitudeForm`, `TodayGreatForm`, `AffirmationForm`, shared `ListForm`) |
+| Steps | `components/styled/DailyQuote.tsx` (with `PlantLoader.tsx`), `components/forms/gratitude/` (`GratitudeForm`, `TodayGreatForm`, `AffirmationForm`, shared `ListForm`), `components/styled/GratitudeCelebration.tsx` (Done) |
+| Celebration | `components/styled/Confetti.tsx`; past memories in `utils/dailyEntries.ts` (`getPastMemories`, `pickRandom`, `formatPastMemory`) |
+| Quote parsing | `utils/dailyQuote.ts` (`parseZenQuote`), tested in `__tests__/utils/dailyQuote.test.ts` |
 | Step order and value cleanup | `utils/dailyEntries.ts` (`GRATITUDE_STEPS`, `getInitialGratitudeStep`, `getAdjacentStep`, `normalizeList`, `normalizeText`) |
 | Tests | `__tests__/context/DailyEntriesContext.test.tsx`, `__tests__/utils/dailyEntries.test.ts` |
 
@@ -21,20 +23,24 @@ The `DailyEntriesProvider` wraps the whole tab layout, so Gratitude and Journal 
 
 ## Step flow
 
-The steps come from `GRATITUDE_STEPS` in `utils/dailyEntries.ts`: `Start → Gratitude → Great → Affirmation` (the `FlowSteps` enum in `constants/index.ts`).
+The steps come from `GRATITUDE_STEPS` in `utils/dailyEntries.ts`: `Start → Gratitude → Great → Affirmation → Done` (the `FlowSteps` enum in `constants/index.ts`).
 
 1. **Choosing where to start.** `getInitialGratitudeStep` looks at today's entry:
    - "today great" or affirmation saved → Affirmation
    - gratitude saved → Great
    - nothing saved → Start
-2. **Start:** `<DailyQuote />`. The quote (30pt) and author (20pt, italic, no leading dash) are centered. While the quote loads, `PlantLoader` shows a seedling growing out of a pot on a loop.
+2. **Start:** `<DailyQuote />`. The quote (45pt) and author (20pt, italic, no leading dash) are centered, with a small underlined "Inspirational quotes provided by ZenQuotes API" link under quotes that came from ZenQuotes. The gap from the quote to the swipe-up icon is 96px (1.5× the 64px the other steps get), via `DailyQuote`'s bottom margin. While the quote loads, `PlantLoader` shows a seedling growing out of a pot on a loop.
 3. **Gratitude:** "I am grateful for ..." (italic, 1.5× the base 14pt size) and three multiline inputs. Any may be left blank.
 4. **Great:** "What would make today great?" in the same style, with three inputs.
 5. **Affirmation:** "Daily Affirmation" in the same style, with one input.
+6. **Done:** `GratitudeCelebration`, reached only by swiping up past the affirmation. The swipe decides what it shows from the days *before* today (`getPastMemories`: every non-blank gratitude answer and affirmation):
+   - **No earlier day has any (the user's first day):** "Your first day of gratitude!" while `Confetti` falls over the whole screen. The confetti is rendered by `GratitudeFlow` outside `SwipeFlow`, so the scroll view doesn't clip it; it ignores touches and is hidden from VoiceOver.
+   - **Otherwise:** `PlantLoader once` grows the plant a single time and leaves it grown, above one random past memory: "On December 3, 2026, I was grateful for {answer}" or "On December 3, 2026, {affirmation}".
+   Each swipe up past the affirmation picks again (and replays the confetti on the first day). Swiping down returns to the affirmation. Reopening the tab still resumes on Affirmation, so the celebration only plays on a swipe.
 
-Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-down` on the last step. There are no Continue or Submit buttons.
+Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-down` on the last step (Done). There are no Continue or Submit buttons.
 
-**Drafts and saving:** `GratitudeFlow` holds the form values, prefilled from today's saved entry. The two list steps save when you swipe up past them; going back with a swipe down keeps what was typed but doesn't save it. The affirmation is the last step, so there is no swipe up past it: it saves as you type (the context batches writes).
+**Drafts and saving:** `GratitudeFlow` holds the form values, prefilled from today's saved entry. Each step saves when you swipe up past it; going back with a swipe down keeps what was typed but doesn't save it. The affirmation also saves as you type (the context batches writes), so it isn't lost if you leave without swiping.
 
 ## Swiping and transitions
 
@@ -57,7 +63,7 @@ Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-d
 ## Daily quote
 
 - **At launch:** `hooks/useCachedResources.ts` runs `migrateDateKeys()` (`storage/migrations.ts`), then calls `startJournalInit()` without waiting for it.
-- **Fetching:** `startJournalInit` fetches from forismatic (`constants/api.ts`) with an 8-second timeout. It caches the result in `journal-data` under `daily-quote-<date>`, and only one request runs at a time.
+- **Fetching:** `startJournalInit` fetches ZenQuotes' quote of the day (`https://zenquotes.io/api/today`, in `constants/api.ts`) with an 8-second timeout. `parseZenQuote` turns the `[{ q, a }]` response into a `DailyQuoteItem` with `source: "zenquotes"`, and rejects a response with no quote or ZenQuotes' rate-limit reply (author `zenquotes.io`). It caches the result in `journal-data` under `daily-quote-<date>`, and only one request runs at a time. A quote already cached from forismatic for the day is kept (shown without the credit).
 - **Showing it:** each time the tab gains focus, `DailyQuote` waits for that request and reads the cached quote, showing the plant until then. If there isn't one, it shows one of `FALLBACK_QUOTES` (`constants/fallbackQuotes.ts`), picked by day number.
 
 ## Known issues and ideas
@@ -77,4 +83,5 @@ Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-d
 
 - 2026-12-05: Doc created.
 - 2026-12-05: Swipe up/down replaces the Continue and Submit buttons, with drag-to-fade transitions. Steps save on swipe up and may be left blank. Calendar → Journal goes back with prefilled values. Daily quote is 1.25× larger (Trello EJ874KMC).
+- 2026-12-05: Daily quote from ZenQuotes (with its credit), 1.5× larger, with 1.5× the gap to the swipe icon. New Done step after the affirmation: confetti on the user's first day, otherwise the plant grows above a random past gratitude or affirmation (Trello 4ZscQFQV).
 - 2026-12-05: Renamed from Thoughts to Gratitude, with a hand-heart tab icon. Centered quote with an italic author, plant animation while loading, swipe icons instead of text hints, italic 1.5× prompts, and new "What would make today great?" and Daily Affirmation steps. Journal and Calendar moved to the new Journal tab (Trello lgSBQK7P).

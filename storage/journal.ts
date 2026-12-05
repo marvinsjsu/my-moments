@@ -3,6 +3,7 @@ import { DataKeys, JournalDataKeys } from '../constants';
 import { QuoteApiURL } from "../constants/api";
 import { FALLBACK_QUOTES } from "../constants/fallbackQuotes";
 import { getDate } from "../utils/time";
+import { parseZenQuote } from "../utils/dailyQuote";
 
 import { DailyQuoteItem } from "../types/data";
 
@@ -77,7 +78,7 @@ export const fetchDailyQuote = async (): Promise<DailyQuoteItem> => {
       throw new Error(`Quote request failed with status ${response.status}`);
     }
 
-    return await response.json();
+    return parseZenQuote(await response.json());
   } finally {
     clearTimeout(timeoutId);
   }
