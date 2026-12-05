@@ -32,6 +32,8 @@ const SWIPE_VELOCITY = 600;
 const EDGE_RESISTANCE = 0.25;
 const EXIT_MS = 180;
 const ENTER_MS = 240;
+// The swipe up/down icon under each step.
+const HINT_SIZE = 54;
 
 type Direction = 1 | -1;
 
@@ -175,7 +177,7 @@ export default function SwipeFlow<S extends string>({
                 {/* The last step points back down; every other step points up. */}
                 {(canGoNext || showLastStepHint) && <MaterialCommunityIcons
                   name={canGoNext ? "gesture-swipe-up" : "gesture-swipe-down"}
-                  size={36}
+                  size={HINT_SIZE}
                   color={TEXT_COLOR}
                   style={styles.hint}
                   accessibilityLabel={canGoNext ? "Swipe up to continue" : "Swipe down to go back"}
@@ -206,6 +208,6 @@ const styles = StyleSheet.create({
   },
   hint: {
     marginTop: 24,
-    opacity: 0.5,
+    opacity: 0.35,
   },
 });

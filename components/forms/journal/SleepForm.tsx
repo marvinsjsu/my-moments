@@ -13,10 +13,18 @@ import { clockTimeToDate, formatClockTime, formatClockTime12, formatWeekdayDate 
 
 type Field = keyof SleepTimes;
 
-const FIELDS: { name: Field, label: string, defaultTime: string }[] = [
-  { name: "bedtime", label: "Went to sleep last night", defaultTime: "22:30" },
-  { name: "wakeTime", label: "Woke up this morning", defaultTime: "07:00" },
+// Unset fields show `placeholder`; tapping one starts from the same time.
+const FIELDS: { name: Field, label: string, placeholder: string, defaultTime: string }[] = [
+  { name: "bedtime", label: "I went to sleep last night", placeholder: "9:30pm", defaultTime: "21:30" },
+  { name: "wakeTime", label: "and woke up at", placeholder: "7am", defaultTime: "07:00" },
 ];
+
+// Relative to the Gratitude prompt and input text.
+const DATE_FONT_SIZE = PROMPT_FONT_SIZE * 1.75;
+const TIME_FONT_SIZE = INPUT_FONT_SIZE * 1.5;
+const TIME_LINE_HEIGHT = Math.round(INPUT_LINE_HEIGHT * 1.5);
+// The compact iOS picker has no font size setting; scale it to match.
+const PICKER_SCALE = 1.5;
 
 // Controlled: the Journal screen owns the times and saves them when the user
 // swipes up to the journal entry.
@@ -25,8 +33,8 @@ type SleepFormProps = {
   onChange: (values: SleepTimes) => void,
 };
 
-// Today's date over two time fields. A field stays unset ("Set time") until
-// the user taps it; pickers start from a typical bedtime or wake time.
+// Today's date over two time fields. A field shows its placeholder until the
+// user taps it; pickers start from a typical bedtime or wake time.
 export default function SleepForm({ values, onChange }: SleepFormProps) {
   const setTime = (name: Field, date: Date) => onChange({ ...values, [name]: formatClockTime(date) });
 
@@ -50,7 +58,7 @@ export default function SleepForm({ values, onChange }: SleepFormProps) {
   return (
     <View style={styles.container}>
       <SansProItalicText style={styles.date}>{formatWeekdayDate(new Date())}</SansProItalicText>
-      {FIELDS.map(({ name, label, defaultTime }) => {
+      {FIELDS.map(({ name, label, placeholder, defaultTime }) => {
         const time = values[name];
         return (
           <View key={name} style={styles.field}>
@@ -78,7 +86,7 @@ export default function SleepForm({ values, onChange }: SleepFormProps) {
                 accessibilityLabel={`${label}: ${time ? formatClockTime12(time) : "not set"}`}
               >
                 <SansProText style={[styles.time, !time && styles.unset]}>
-                  {time ? formatClockTime12(time) : "Set time"}
+                  {time ? formatClockTime12(time) : placeholder}
                 </SansProText>
               </Pressable>
             )}
@@ -94,11 +102,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     width: 320,
+    // Doubles the space above SwipeFlow's swipe icon (its 20 gap + 24 margin).
+    marginBottom: 44,
   },
   date: {
-    fontSize: PROMPT_FONT_SIZE,
+    fontSize: DATE_FONT_SIZE,
+    lineHeight: Math.round(DATE_FONT_SIZE * 1.25),
     textAlign: "center",
-    marginBottom: 20,
+    // With the first field's marginTop: 80, twice the original 40.
+    marginBottom: 60,
   },
   field: {
     alignSelf: "stretch",
@@ -108,6 +120,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: PROMPT_FONT_SIZE * 0.8,
     opacity: 0.8,
+    textAlign: "center",
   },
   timeButton: {
     minWidth: 160,
@@ -116,13 +129,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   time: {
-    fontSize: INPUT_FONT_SIZE,
-    lineHeight: INPUT_LINE_HEIGHT,
+    fontSize: TIME_FONT_SIZE,
+    lineHeight: TIME_LINE_HEIGHT,
+    textAlign: "center",
   },
   unset: {
     opacity: 0.6,
   },
   picker: {
-    marginTop: 8,
+    // A transform doesn't change layout size, so make room for the scaled height.
+    marginTop: 20,
+    marginBottom: 12,
+    transform: [{ scale: PICKER_SCALE }],
   },
 });

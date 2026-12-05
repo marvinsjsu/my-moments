@@ -52,9 +52,9 @@ const WEEKDAY_NAMES = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ];
 
-// "Saturday, Dec 5, 2026", locale-independent like formatLongDate.
+// "Saturday, December 5, 2026", locale-independent like formatLongDate.
 export const formatWeekdayDate = (date: Date) => {
-  const month = MONTH_NAMES[date.getMonth()].slice(0, 3);
+  const month = MONTH_NAMES[date.getMonth()];
   return `${WEEKDAY_NAMES[date.getDay()]}, ${month} ${date.getDate()}, ${date.getFullYear()}`;
 };
 
