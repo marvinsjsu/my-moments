@@ -12,7 +12,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { PLANT_GREEN, PRIMARY_COLOR } from "@/constants/styles";
+import { PLANT_GREEN, ThemeColors } from "@/constants/styles";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 const WIDTH = 120;
 const STEM_HEIGHT = 72;
@@ -31,6 +32,7 @@ type PlantLoaderProps = {
 // A seedling growing out of a pot, on a loop while the daily quote loads, or
 // once on the Gratitude celebration.
 export default function PlantLoader({ once = false }: PlantLoaderProps) {
+  const styles = useThemedStyles(makeStyles);
   const progress = useSharedValue(0);
 
   useEffect(() => {
@@ -80,7 +82,7 @@ function useGrowStyle(progress: SharedValue<number>, from: number, to: number, r
   }));
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     width: WIDTH,
     alignItems: "center",
@@ -134,14 +136,14 @@ const styles = StyleSheet.create({
     width: 68,
     height: 10,
     borderRadius: 3,
-    backgroundColor: PRIMARY_COLOR,
+    backgroundColor: colors.text,
   },
   pot: {
     width: 54,
     height: 34,
     borderBottomLeftRadius: 10,
     borderBottomRightRadius: 10,
-    backgroundColor: PRIMARY_COLOR,
+    backgroundColor: colors.text,
     opacity: 0.85,
   },
 });

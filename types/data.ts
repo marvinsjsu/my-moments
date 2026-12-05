@@ -75,3 +75,16 @@ export type Match = {
   winner: string | null,
   date: string,
 };
+
+// Appearance chosen on the Settings tab. "dark" is the original look: a colored
+// gradient with white text. "light" flips it: a pale background with text in
+// the app color.
+export type ThemeMode = "dark" | "light";
+
+// The app color that tints the background, chrome and (in light mode) text.
+export type AppColor = "purple" | "teal";
+
+export type ThemeSettings = {
+  mode: ThemeMode,
+  appColor: AppColor,
+};

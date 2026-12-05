@@ -20,7 +20,7 @@ import Animated, {
 } from "react-native-reanimated";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 
-import { TEXT_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 import { getAdjacentStep } from "@/utils/dailyEntries";
 
 // How far a step slides while fading out or in; it is fully transparent here.
@@ -59,6 +59,7 @@ export default function SwipeFlow<S extends string>({
   onLeaveForward,
   showLastStepHint = true,
 }: SwipeFlowProps<S>) {
+  const { colors } = useAppTheme();
   const [ step, setStep ] = useState<S>(initialStep);
 
   const translateY = useSharedValue(0);
@@ -178,7 +179,7 @@ export default function SwipeFlow<S extends string>({
                 {(canGoNext || showLastStepHint) && <MaterialCommunityIcons
                   name={canGoNext ? "gesture-swipe-up" : "gesture-swipe-down"}
                   size={HINT_SIZE}
-                  color={TEXT_COLOR}
+                  color={colors.text}
                   style={styles.hint}
                   accessibilityLabel={canGoNext ? "Swipe up to continue" : "Swipe down to go back"}
                 />}

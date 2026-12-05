@@ -2,7 +2,7 @@ import React from "react";
 import { StyleSheet, TextInput, useWindowDimensions } from "react-native";
 
 import { INPUT_LINE_HEIGHT, PROMPT_FONT_SIZE } from "@/components/forms/gratitude/ListForm";
-import { TEXT_COLOR, PLACEHOLDER_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 const PLACEHOLDER =
   "Slept in a little and took the long way to work. The morning meeting ran over, " +
@@ -22,12 +22,13 @@ type JournalFormProps = {
 // A borderless page with an example entry as its placeholder. Text is 1.5x the
 // default size, with the Gratitude fields' line height.
 export default function JournalForm({ value, onChange }: JournalFormProps) {
+  const { colors } = useAppTheme();
   const { height } = useWindowDimensions();
   return (
     <TextInput
-      style={[styles.textInput, { color: TEXT_COLOR, minHeight: height * MIN_HEIGHT_RATIO }]}
+      style={[styles.textInput, { color: colors.text, minHeight: height * MIN_HEIGHT_RATIO }]}
       placeholder={PLACEHOLDER}
-      placeholderTextColor={PLACEHOLDER_COLOR}
+      placeholderTextColor={colors.placeholder}
       accessibilityLabel="Journal entry"
       onChangeText={onChange}
       value={value}

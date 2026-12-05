@@ -9,7 +9,8 @@ import useWinningPop from "@/hooks/useWinningPop";
 import { Cell, getTicTacToeWinner } from "@/utils/games";
 import AnimatedWinner from "@/components/styled/AnimatedWinner";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 const BOARD_SIZE = Math.min(320, Dimensions.get("window").width * 0.9);
 const CELL_SIZE = BOARD_SIZE / 3;
@@ -17,6 +18,7 @@ const CELL_SIZE = BOARD_SIZE / 3;
 const emptyBoard = (): Cell[] => new Array<Cell>(9).fill(null);
 
 export default function TicTacToeScreen() {
+  const styles = useThemedStyles(makeStyles);
   const { addMatch } = useGames();
   const [ cells, setCells ] = useState<Cell[]>(emptyBoard);
   const [ activePlayer, setActivePlayer ] = useState("x");
@@ -86,7 +88,7 @@ export default function TicTacToeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     alignItems: "center",
@@ -100,7 +102,7 @@ const styles = StyleSheet.create({
   bannerText: {
     fontSize: 24,
     fontWeight: "bold",
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
   board: {
     flexDirection: "row",
@@ -108,7 +110,7 @@ const styles = StyleSheet.create({
     width: BOARD_SIZE,
     height: BOARD_SIZE,
     borderWidth: 1,
-    borderColor: PRIMARY_COLOR,
+    borderColor: colors.text,
     borderRadius: 8,
     overflow: "hidden",
   },
@@ -118,15 +120,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: PRIMARY_COLOR,
+    borderColor: colors.text,
   },
   winningCell: {
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    backgroundColor: colors.subtle,
   },
   mark: {
     fontSize: 40,
     fontWeight: "bold",
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
   controls: {
     height: 80,

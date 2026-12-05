@@ -4,9 +4,12 @@ import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 export default function GamesScreen() {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   const router = useRouter();
 
   return (
@@ -16,7 +19,7 @@ export default function GamesScreen() {
         style={styles.gameLink}
         onPress={() => router.push("/games/tic-tac-toe")}
       >
-        <MaterialCommunityIcons name="dots-grid" size={84} color={PRIMARY_COLOR} />
+        <MaterialCommunityIcons name="dots-grid" size={84} color={colors.text} />
         <Text style={styles.linkText}>tic-tac-toe</Text>
       </Pressable>
       <Pressable
@@ -24,7 +27,7 @@ export default function GamesScreen() {
         style={styles.gameLink}
         onPress={() => router.push("/games/connect-four")}
       >
-        <MaterialCommunityIcons name="circle-slice-4" size={84} color={PRIMARY_COLOR} />
+        <MaterialCommunityIcons name="circle-slice-4" size={84} color={colors.text} />
         <Text style={styles.linkText}>connect-four</Text>
       </Pressable>
       <Pressable
@@ -32,14 +35,14 @@ export default function GamesScreen() {
         style={styles.gameLink}
         onPress={() => router.push("/games/mad-libs")}
       >
-        <FontAwesome5 name="book-open" size={52} color={PRIMARY_COLOR} />
+        <FontAwesome5 name="book-open" size={52} color={colors.text} />
         <Text style={styles.linkText}>mad-libs</Text>
       </Pressable>
     </GradientBackground>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
@@ -54,6 +57,6 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 18,
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
 });

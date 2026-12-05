@@ -4,7 +4,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 
 import TabSwipe from "@/components/styled/TabSwipe";
 import { DailyEntriesProvider } from "@/context/DailyEntriesContext";
-import { CHROME_COLOR, PRIMARY_COLOR, SECONDARY_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 // The tab bar hands icons a color typed as React Native's internal ColorValue,
 // which @expo/vector-icons' prop type rejects. At runtime it is a plain string,
@@ -13,6 +13,8 @@ import { CHROME_COLOR, PRIMARY_COLOR, SECONDARY_COLOR } from "@/constants/styles
 // TabSwipe wraps each tab so a horizontal swipe moves to the next/previous tab;
 // the "shift" animation slides tabs in, whether swiped or tapped.
 export default function TabLayout() {
+  const { colors } = useAppTheme();
+
   return (
     <DailyEntriesProvider>
       <Tabs
@@ -24,9 +26,9 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           animation: "shift",
-          tabBarStyle: { backgroundColor: CHROME_COLOR, borderTopColor: CHROME_COLOR },
-          tabBarActiveTintColor: PRIMARY_COLOR,
-          tabBarInactiveTintColor: SECONDARY_COLOR,
+          tabBarStyle: { backgroundColor: colors.chrome, borderTopColor: colors.chrome },
+          tabBarActiveTintColor: colors.text,
+          tabBarInactiveTintColor: colors.secondary,
         }}
       >
         <Tabs.Screen
@@ -82,12 +84,12 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
-          name="about"
+          name="settings"
           options={{
-            title: "About",
+            title: "Settings",
             tabBarIcon: ({ color, focused }) => (
               <Ionicons
-                name={focused ? "information-circle" : "information-circle-outline"}
+                name={focused ? "settings" : "settings-outline"}
                 color={color as string}
                 size={24}
               />

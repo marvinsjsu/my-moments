@@ -18,7 +18,8 @@ import {
   parseStory,
 } from "@/constants/madLibs";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 // Picks a template other than `current`, so "new story" always changes it.
 const pickTemplate = (current?: MadLibTemplate): MadLibTemplate => {
@@ -27,6 +28,7 @@ const pickTemplate = (current?: MadLibTemplate): MadLibTemplate => {
 };
 
 export default function MadLibsScreen() {
+  const styles = useThemedStyles(makeStyles);
   const [ template, setTemplate ] = useState<MadLibTemplate>(() => pickTemplate());
   const [ answers, setAnswers ] = useState<Record<number, string>>({});
   const [ isRevealed, setIsRevealed ] = useState(false);
@@ -107,7 +109,7 @@ export default function MadLibsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -118,15 +120,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: "bold",
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
   story: {
     fontSize: 22,
     lineHeight: 36,
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
   filled: {
-    color: PRIMARY_COLOR,
+    color: colors.text,
     fontWeight: "bold",
   },
   field: {
@@ -134,14 +136,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
   input: {
     fontSize: 20,
-    color: PRIMARY_COLOR,
+    color: colors.text,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: PRIMARY_COLOR,
+    borderBottomColor: colors.text,
   },
   actions: {
     flexDirection: "row",
@@ -151,7 +153,7 @@ const styles = StyleSheet.create({
   },
   button: {
     borderWidth: 2,
-    borderColor: PRIMARY_COLOR,
+    borderColor: colors.text,
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -161,6 +163,6 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 18,
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
 });

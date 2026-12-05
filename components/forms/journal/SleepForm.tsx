@@ -7,7 +7,8 @@ import DateTimePicker, {
 
 import { SansProItalicText, SansProText } from "@/components/styled/SansProText";
 import { INPUT_FONT_SIZE, INPUT_LINE_HEIGHT, PROMPT_FONT_SIZE } from "@/components/forms/gratitude/ListForm";
-import { CHROME_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 import { SleepTimes } from "@/types/data";
 import {
   clockTimeToDate,
@@ -45,6 +46,8 @@ type Editing = { name: Field, label: string, draft: Date };
 // Today's date over two borderless time fields. A field shows its placeholder
 // until a time is picked; pickers start from the stored or placeholder time.
 export default function SleepForm({ values, onChange }: SleepFormProps) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   const [ editing, setEditing ] = useState<Editing | null>(null);
 
   const setTime = (name: Field, date: Date) => onChange({ ...values, [name]: formatClockTime(date) });
@@ -124,7 +127,7 @@ export default function SleepForm({ values, onChange }: SleepFormProps) {
                 value={editing.draft}
                 mode="time"
                 display="spinner"
-                themeVariant="dark"
+                themeVariant={colors.isDark ? "dark" : "light"}
                 accessibilityLabel={editing.label}
                 onChange={(_event: DateTimePickerEvent, date?: Date) => {
                   if (date) setEditing({ ...editing, draft: date });
@@ -138,7 +141,7 @@ export default function SleepForm({ values, onChange }: SleepFormProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     alignItems: "center",
     justifyContent: "center",
@@ -190,7 +193,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.4)",
   },
   sheet: {
-    backgroundColor: CHROME_COLOR,
+    backgroundColor: colors.chrome,
     paddingBottom: 32,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,

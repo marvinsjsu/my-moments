@@ -1,7 +1,7 @@
 import { View, StyleSheet, Text, TextInput } from "react-native";
 
 import { SansProItalicText } from "@/components/styled/SansProText";
-import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 // React Native's default font size; prompts are shown 1.5x larger.
 const BASE_FONT_SIZE = 14;
@@ -30,15 +30,17 @@ export default function ListForm<T extends Record<string, string>>({
   values,
   onChange,
 }: ListFormProps<T>) {
+  const { colors } = useAppTheme();
+
   return (
     <View style={styles.container}>
       <SansProItalicText style={styles.prompt}>{prompt}</SansProItalicText>
       <View style={styles.inputContainer}>
         {fields.map((name, index) => (
-          <View key={name} style={[styles.field, { borderBottomColor: INPUT_BORDER_COLOR }]}>
+          <View key={name} style={[styles.field, { borderBottomColor: colors.inputBorder }]}>
             {/* Taps pass through to the input; VoiceOver reads the input's label instead. */}
             <Text
-              style={[styles.number, { color: PLACEHOLDER_COLOR }]}
+              style={[styles.number, { color: colors.placeholder }]}
               pointerEvents="none"
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
@@ -46,7 +48,7 @@ export default function ListForm<T extends Record<string, string>>({
               {`${index + 1}.`}
             </Text>
             <TextInput
-              style={[styles.textInput, { color: TEXT_COLOR }]}
+              style={[styles.textInput, { color: colors.text }]}
               accessibilityLabel={`${prompt} ${index + 1}`}
               onChangeText={(text) => onChange({ ...values, [name]: text })}
               keyboardType="default"

@@ -9,7 +9,8 @@ import { useCountdown } from "../../hooks/useCountdown";
 
 import { countdownDisplay } from "../../utils/time";
 import { addFocusItem } from "../../storage/focus";
-import { PURPLE, TEXT_COLOR } from "../../constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 const KEEP_AWAKE_TAG = "focus-countdown";
 
@@ -26,6 +27,8 @@ type FocusCountdownProp = {
 };
 
 export default function FocusCountdown({ activity, onComplete, onDone }: FocusCountdownProp) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   // No initial value: the timer waits for the play button instead of auto-starting.
   const [{ countDown, isStarted, isPaused }, { start, pause }] = useCountdown();
   const [ selectedDuration, setSelectedDuration ] = useState<number>(DEFAULT_DURATION);
@@ -113,7 +116,7 @@ export default function FocusCountdown({ activity, onComplete, onDone }: FocusCo
         <FontAwesome5
           name={isRunning ? "pause" : "play"}
           size={48}
-          color={TEXT_COLOR}
+          color={colors.text}
           // The play triangle looks off-center without a nudge to the right.
           style={{ marginLeft: isRunning ? 0 : 8 }}
         />
@@ -148,7 +151,7 @@ export default function FocusCountdown({ activity, onComplete, onDone }: FocusCo
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     width: "100%",
@@ -162,21 +165,21 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   activity: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 30,
     textAlign: "center",
   },
   countdown: {
     fontSize: 64,
     fontWeight: "bold",
-    color: TEXT_COLOR,
+    color: colors.text,
     fontVariant: ["tabular-nums"],
   },
   playButton: {
     height: 100,
     width: 100,
     borderRadius: 50,
-    backgroundColor: PURPLE[800],
+    backgroundColor: colors.onText,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -192,22 +195,22 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     borderWidth: 2,
-    borderColor: TEXT_COLOR,
+    borderColor: colors.text,
     justifyContent: "center",
     alignItems: "center",
   },
   presetButtonSelected: {
-    backgroundColor: TEXT_COLOR,
+    backgroundColor: colors.text,
   },
   disabled: {
     opacity: 0.4,
   },
   presetText: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 20,
     fontWeight: "bold",
   },
   presetTextSelected: {
-    color: PURPLE[800],
+    color: colors.onText,
   },
 });

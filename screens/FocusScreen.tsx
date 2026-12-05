@@ -14,7 +14,8 @@ import IconButton from "../components/buttons/IconButton";
 import { TasksProvider } from "../context/TasksContext";
 
 import GradientBackground from "../components/styled/GradientBackground";
-import { INPUT_BORDER_COLOR, PLACEHOLDER_COLOR, TEXT_COLOR } from "../constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 // The timer lives in the main view; the tasks list slides in from the right.
 export default function FocusScreen() {
@@ -37,6 +38,8 @@ export default function FocusScreen() {
 }
 
 function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   const [ activity, setActivity ] = useState("");
   const { control, handleSubmit, reset } = useForm();
 
@@ -59,7 +62,7 @@ function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
                   autoCapitalize="none"
                   multiline={true}
                   autoCorrect={false}
-                  placeholderTextColor={PLACEHOLDER_COLOR}
+                  placeholderTextColor={colors.placeholder}
                 />
               )}
               control={control}
@@ -78,7 +81,7 @@ function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
           <PomodoroModal />
           <IconButton
             accessibilityLabel="Open tasks"
-            icon={<Ionicons name="checkbox-outline" size={40} color={TEXT_COLOR} />}
+            icon={<Ionicons name="checkbox-outline" size={40} color={colors.text} />}
             onPress={onOpenTasks}
           />
           <FocusListModal />
@@ -88,7 +91,7 @@ function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "center",
@@ -108,17 +111,17 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   heading: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 24,
     fontWeight: "bold",
   },
   input: {
     width: "70%",
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 30,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: INPUT_BORDER_COLOR,
+    borderBottomColor: colors.inputBorder,
   },
   footer: {
     width: "90%",

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Animated, StyleSheet } from "react-native";
 
 import { getCelebration } from "@/utils/games";
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 type Props = {
   // The winner as it should read, e.g. `"x"` or `red`.
@@ -13,6 +14,7 @@ type Props = {
 // Render it only while there is a winner: a restart unmounts it, and the next win
 // mounts a fresh one with a new phrase and an animation starting from scale 1.
 export default function AnimatedWinner({ winner }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const [ scale ] = useState(() => new Animated.Value(1));
   const [ { phrase, emoji } ] = useState(() => getCelebration());
 
@@ -36,10 +38,10 @@ export default function AnimatedWinner({ winner }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   label: {
     fontSize: 20,
     fontWeight: "bold",
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
 });

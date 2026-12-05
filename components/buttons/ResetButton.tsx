@@ -2,7 +2,8 @@ import React from "react";
 import { Pressable, StyleSheet } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 type ResetButtonProps = {
   onPress: () => void,
@@ -11,6 +12,9 @@ type ResetButtonProps = {
 
 // Round "play again" button; dimmed while the game is still in progress.
 export default function ResetButton({ onPress, disabled = false }: ResetButtonProps) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,17 +23,17 @@ export default function ResetButton({ onPress, disabled = false }: ResetButtonPr
       onPress={onPress}
       style={[styles.button, disabled && styles.disabled]}
     >
-      <MaterialIcons name="refresh" size={30} color={PRIMARY_COLOR} />
+      <MaterialIcons name="refresh" size={30} color={colors.text} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   button: {
     width: 72,
     height: 72,
     borderWidth: 4,
-    borderColor: PRIMARY_COLOR,
+    borderColor: colors.text,
     borderRadius: 36,
     justifyContent: "center",
     alignItems: "center",

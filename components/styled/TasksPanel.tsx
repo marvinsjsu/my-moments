@@ -5,9 +5,12 @@ import { Ionicons } from "@expo/vector-icons";
 
 import IconButton from "@/components/buttons/IconButton";
 import { useTasks } from "@/context/TasksContext";
-import { CHROME_COLOR, INPUT_BORDER_COLOR, PLACEHOLDER_COLOR, TEXT_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 export default function TasksPanel() {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   const { tasks, addTask, toggleTask, removeTask } = useTasks();
   const [ title, setTitle ] = useState("");
 
@@ -24,7 +27,7 @@ export default function TasksPanel() {
         <TextInput
           style={styles.input}
           placeholder="Add a task"
-          placeholderTextColor={PLACEHOLDER_COLOR}
+          placeholderTextColor={colors.placeholder}
           value={title}
           onChangeText={setTitle}
           onSubmitEditing={submit}
@@ -33,7 +36,7 @@ export default function TasksPanel() {
         />
         <IconButton
           accessibilityLabel="Add task"
-          icon={<Ionicons name="add-circle" size={36} color={TEXT_COLOR} />}
+          icon={<Ionicons name="add-circle" size={36} color={colors.text} />}
           onPress={submit}
           disabled={!title.trim()}
         />
@@ -51,7 +54,7 @@ export default function TasksPanel() {
                 <Ionicons
                   name={item.completed ? "checkmark-circle" : "ellipse-outline"}
                   size={30}
-                  color={TEXT_COLOR}
+                  color={colors.text}
                 />
               }
               onPress={() => toggleTask(item.id)}
@@ -61,7 +64,7 @@ export default function TasksPanel() {
             </Text>
             <IconButton
               accessibilityLabel={`Remove ${item.title}`}
-              icon={<Ionicons name="trash-outline" size={26} color={TEXT_COLOR} />}
+              icon={<Ionicons name="trash-outline" size={26} color={colors.text} />}
               onPress={() => removeTask(item.id)}
             />
           </View>
@@ -71,15 +74,15 @@ export default function TasksPanel() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: CHROME_COLOR,
+    backgroundColor: colors.chrome,
     paddingHorizontal: 16,
     paddingTop: 16,
   },
   heading: {
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 28,
     fontWeight: "bold",
     marginBottom: 16,
@@ -92,16 +95,16 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    color: TEXT_COLOR,
+    color: colors.text,
     height: 48,
     fontSize: 18,
     paddingHorizontal: 8,
     borderWidth: 2,
-    borderColor: INPUT_BORDER_COLOR,
+    borderColor: colors.inputBorder,
     borderRadius: 8,
   },
   empty: {
-    color: PLACEHOLDER_COLOR,
+    color: colors.placeholder,
     fontSize: 18,
   },
   row: {
@@ -112,7 +115,7 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    color: TEXT_COLOR,
+    color: colors.text,
     fontSize: 20,
   },
   done: {

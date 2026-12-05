@@ -3,7 +3,7 @@ import React from "react";
 import { AntDesign } from '@expo/vector-icons';
 
 import IconButton from "./IconButton";
-import { SECONDARY_COLOR, TEXT_COLOR } from "../../constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 type NextButtonProps = {
   onPress: () => void,
@@ -11,6 +11,8 @@ type NextButtonProps = {
 };
 
 export default function NextButton({ onPress, disabled = false }: NextButtonProps) {
+  const { colors } = useAppTheme();
+
   return (
     <IconButton
       accessibilityLabel="Next"
@@ -20,7 +22,7 @@ export default function NextButton({ onPress, disabled = false }: NextButtonProp
         <AntDesign
           name="arrow-right"
           size={36}
-          color={disabled ? SECONDARY_COLOR : TEXT_COLOR}
+          color={disabled ? colors.secondary : colors.text}
         />
       }
     />

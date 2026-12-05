@@ -9,6 +9,8 @@ export enum DataKeys {
   DailyEntriesData = "thoughts-data",
   // Set once the first-day confetti on Gratitude's Done step has played.
   SeenFirstDayConfetti = "seen-first-day-confetti",
+  // Light/dark mode and app color, chosen on the Settings tab.
+  ThemeSettings = "theme-settings",
 };
 
 export enum JournalDataKeys {

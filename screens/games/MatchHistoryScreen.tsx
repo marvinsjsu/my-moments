@@ -7,13 +7,16 @@ import Accordion from "@/components/styled/Accordion";
 import { useGames } from "@/context/GamesContext";
 import { groupMatchesByDay } from "@/utils/games";
 import GradientBackground from "@/components/styled/GradientBackground";
-import { PRIMARY_COLOR } from "@/constants/styles";
+import { ThemeColors } from "@/constants/styles";
+import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
 import { GameType } from "@/types/data";
 
 // Shared by the games Stack route (game from the `game` search param) and the
 // Tic-Tac-Toe drawer route (game passed as a prop).
 export default function MatchHistoryScreen({ game: gameProp }: { game?: GameType }) {
+  const styles = useThemedStyles(makeStyles);
+  const { colors } = useAppTheme();
   const { game: gameParam } = useLocalSearchParams<{ game?: string }>();
   const game: GameType = gameProp ?? (gameParam === "connect-four" ? "connect-four" : "tic-tac-toe");
   const { history, clearHistory } = useGames();
@@ -49,14 +52,14 @@ export default function MatchHistoryScreen({ game: gameProp }: { game?: GameType
           onPress={handlePressClear}
           style={styles.clear}
         >
-          <MaterialCommunityIcons name="trash-can-outline" size={28} color={PRIMARY_COLOR} />
+          <MaterialCommunityIcons name="trash-can-outline" size={28} color={colors.text} />
         </Pressable>
       )}
     </GradientBackground>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -70,7 +73,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 20,
-    color: PRIMARY_COLOR,
+    color: colors.text,
   },
   clear: {
     alignSelf: "center",

@@ -4,12 +4,13 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Drawer, DrawerToggleButton } from "expo-router/drawer";
 
-import { CHROME_COLOR, PRIMARY_COLOR } from "@/constants/styles";
+import { useAppTheme } from "@/context/ThemeContext";
 
 // The games Stack hides its header for this route, so this header needs its own
 // way back to the games list next to the drawer toggle.
 function HeaderLeft() {
   const router = useRouter();
+  const { colors } = useAppTheme();
 
   return (
     <View style={styles.headerLeft}>
@@ -19,28 +20,30 @@ function HeaderLeft() {
         hitSlop={12}
         onPress={() => router.dismissTo("/games")}
       >
-        <MaterialCommunityIcons name="chevron-left" size={32} color={PRIMARY_COLOR} />
+        <MaterialCommunityIcons name="chevron-left" size={32} color={colors.text} />
       </Pressable>
-      <DrawerToggleButton tintColor={PRIMARY_COLOR} accessibilityLabel="Open tic-tac-toe menu" />
+      <DrawerToggleButton tintColor={colors.text} accessibilityLabel="Open tic-tac-toe menu" />
     </View>
   );
 }
 
 // Tic-Tac-Toe has its own drawer with the game and its match history, as in MyMoment.
 export default function TicTacToeLayout() {
+  const { colors } = useAppTheme();
+
   return (
     <Drawer
       screenOptions={{
-        headerStyle: { backgroundColor: CHROME_COLOR },
-        headerTintColor: PRIMARY_COLOR,
-        headerTitleStyle: { color: PRIMARY_COLOR, fontSize: 18 },
+        headerStyle: { backgroundColor: colors.chrome },
+        headerTintColor: colors.text,
+        headerTitleStyle: { color: colors.text, fontSize: 18 },
         headerShadowVisible: false,
         headerLeft: () => <HeaderLeft />,
-        drawerStyle: { width: 250, backgroundColor: CHROME_COLOR },
+        drawerStyle: { width: 250, backgroundColor: colors.chrome },
         drawerContentStyle: { paddingTop: 50 },
-        drawerActiveTintColor: PRIMARY_COLOR,
-        drawerInactiveTintColor: PRIMARY_COLOR,
-        drawerActiveBackgroundColor: "rgba(255, 255, 255, 0.15)",
+        drawerActiveTintColor: colors.text,
+        drawerInactiveTintColor: colors.text,
+        drawerActiveBackgroundColor: colors.subtle,
         drawerLabelStyle: { fontSize: 18 },
       }}
     >
