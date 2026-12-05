@@ -51,6 +51,7 @@ Below each step is a 54px `gesture-swipe-up` icon at 20% opacity. Done has no ic
 - **Committing:** releasing past `SWIPE_DISTANCE` (80px), or flicking faster than `SWIPE_VELOCITY` (600px/s), moves on. The step slides out and fades (180ms), `commitStep` runs on the JS thread, and the next step slides in from the opposite side and fades in (240ms).
 - **On commit:** `commitStep` dismisses the keyboard. On a swipe up it calls the screen's `onLeaveForward(step)`, which saves that step.
 - **Double swipes:** an `isTransitioning` shared value ignores gestures until the new step has finished entering.
+- **Horizontal swipes:** the pan fails after 25px of sideways movement, which leaves the touch to `TabSwipe` (see [README.md](README.md#switching-tabs-by-swiping)) to change tab.
 - **Scrolling:** the steps sit in a `ScrollView`, and the pan runs alongside its native gesture. When a step is taller than the screen, a swipe only changes step once the content is scrolled to the matching edge. Bouncing is off so the two don't fight.
 
 ## Data model and saving
