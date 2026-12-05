@@ -19,9 +19,7 @@ export default function FocusListModal() {
   useEffect(() => {
     const loadFocusItems = async () => {
       const focusEntries = await getFocusEntries();
-      if (focusEntries?.length > 0) {
-        setFocusItems(focusEntries);
-      }
+      setFocusItems(focusEntries ?? []);
     };
     loadFocusItems();
   }, [currTime]);
