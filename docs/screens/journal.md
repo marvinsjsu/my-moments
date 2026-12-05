@@ -12,7 +12,8 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
 | State | `context/DailyEntriesContext.tsx`, shared with Gratitude via `app/(tabs)/_layout.tsx` |
 | Steps | `components/forms/journal/SleepForm.tsx`, `components/forms/journal/JournalForm.tsx`, `components/styled/JournalCalendar.tsx` |
 | Step order | `utils/dailyEntries.ts` (`JOURNAL_STEPS`, `getInitialJournalStep`, `normalizeSleep`, `hasContent`) |
-| Date and time formatting | `utils/time.ts` (`formatWeekday`, `formatLongDate`, `formatClockTime`, `clockTimeToDate`, `formatClockTime12`) |
+| Journal prompts | `constants/journalPrompts.ts` (`JOURNAL_PLACEHOLDERS`), picked by `getJournalPlaceholder` in `utils/dailyEntries.ts` |
+| Date and time formatting | `utils/time.ts` (`formatWeekday`, `formatLongDate`, `formatDayHeading`, `formatClockTime`, `clockTimeToDate`, `formatClockTime12`) |
 | Calendar grid | `utils/calendar.ts` (`getMonthGrid`) |
 | Tests | `__tests__/utils/dailyEntries.test.ts`, `__tests__/utils/calendar.test.ts`, `__tests__/utils/time.test.ts` |
 
@@ -24,10 +25,11 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
    - iOS: tapping opens a bottom sheet (a React Native `Modal`) holding the `@react-native-community/datetimepicker` spinner, which starts at the stored time or the placeholder's (9:30 PM or 7:00 AM). Done saves it; Cancel or tapping outside the sheet discards it. The sheet keeps the wheel apart from the flow's vertical swipe.
    - Android: tapping opens the clock dialog (`DateTimePickerAndroid.open`); only a confirmed pick is kept.
    - Either or both may be left unset. The times save when you swipe up to the journal.
-2. **Journal:** one borderless multiline input with an example entry as its placeholder. Text is 1.5x the default size (21px) with the Gratitude fields' line height (`INPUT_LINE_HEIGHT`). The input is at least half the window tall, which keeps the swipe icon well below the text. It may be left blank. It saves when you swipe up to the calendar; swiping back down prefills it.
-3. **Calendar:** a month grid with previous/next arrows.
+2. **Journal:** one borderless multiline input whose placeholder is the day's writing prompt ("Slept in a little and …", "Made my daily walk and saw …", and six more). The prompts rotate one per calendar day, so the placeholder stays the same all day. Text is 1.5x the default size (21px) with the Gratitude fields' line height (`INPUT_LINE_HEIGHT`). The input is at least half the window tall, which keeps the swipe icon well below the text. It may be left blank. It saves when you swipe up to the calendar; swiping back down prefills it.
+3. **Calendar:** a month grid with previous/next arrows, at the top of the screen rather than centered (SwipeFlow's `topAlignedSteps`). The grid and details below it scroll together as one page; swiping down to go back works once you're scrolled to the top.
    - Today has a border, and days with anything written (gratitudes, "today great" answers, affirmation, sleep times or journal) have a dot.
    - Tapping a day shows everything written that day below the grid: gratitudes, "Today would be great if", the affirmation, sleep times and the journal text.
+   - The details start 24px below the grid with the day, e.g. "Saturday - December 5, 2026". Text is 28px (twice the 14px default) with a 42px line height; the date and section headings are 49px (1.75x the text).
 
 Below each step is a 54px swipe icon at 20% opacity: `gesture-swipe-up` on Sleep and Journal, `gesture-swipe-down` on the Calendar.
 
@@ -36,13 +38,14 @@ Data is stored in the same daily entry as the Gratitude steps; see [gratitude.md
 ## Known issues and ideas
 
 - [ ] **Midnight doesn't reset the flow:** same as Gratitude: the starting step and draft are read once, on mount.
-- [ ] **Raw date in the calendar detail:** the selected day is shown as `YYYY-MM-DD`.
 - [ ] **Future dates are selectable:** you can move to future months and tap future days.
 - [ ] **Swipe-only navigation:** no VoiceOver action or button to change step.
 - [ ] **Sleep times can't be cleared:** once set, a time can be changed but not unset.
 - [ ] **Date header is read at render:** like the flow itself, it doesn't update past midnight while the step is open.
 
 ## Changelog
+
+- 2026-12-05: The Journal placeholder rotates daily through eight prompts. The Calendar step sits at the top and scrolls; its details are larger (28px text, 49px headings) and the date reads "Saturday - December 5, 2026" (Trello 1sQlwhYb).
 
 - 2026-12-05: Sleep time fields lost their underline; on iOS the compact picker is replaced by plain text that opens a time wheel in a bottom sheet (Trello JWSFxdVs).
 

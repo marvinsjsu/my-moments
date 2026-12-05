@@ -4,11 +4,19 @@ import {
   formatClockTime,
   formatClockTime12,
   formatDateKey,
+  formatDayHeading,
   formatLongDate,
   formatWeekday,
   getDate,
   secondsToMinutes,
 } from "@/utils/time";
+
+describe("formatDayHeading", () => {
+  it("prefixes the long date with its weekday", () => {
+    expect(formatDayHeading("2026-12-05")).toBe("Saturday - December 5, 2026");
+    expect(formatDayHeading("2027-01-01")).toBe("Friday - January 1, 2027");
+  });
+});
 
 describe("formatLongDate", () => {
   it("spells out a day key", () => {
