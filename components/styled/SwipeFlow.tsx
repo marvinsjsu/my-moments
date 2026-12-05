@@ -43,6 +43,9 @@ type SwipeFlowProps<S extends string> = {
   // Runs as a swipe up leaves `step`, before the next step is shown; the
   // screen saves that step's draft here.
   onLeaveForward?: (step: S) => void,
+  // Whether the last step shows its swipe-down icon (Gratitude's Done step
+  // doesn't). Defaults to true.
+  showLastStepHint?: boolean,
 };
 
 // A vertical, swipe-driven sequence of steps (used by the Gratitude and
@@ -52,6 +55,7 @@ export default function SwipeFlow<S extends string>({
   initialStep,
   renderStep,
   onLeaveForward,
+  showLastStepHint = true,
 }: SwipeFlowProps<S>) {
   const [ step, setStep ] = useState<S>(initialStep);
 
@@ -169,13 +173,13 @@ export default function SwipeFlow<S extends string>({
               <Animated.View style={[styles.step, stepStyle]}>
                 {renderStep(step)}
                 {/* The last step points back down; every other step points up. */}
-                <MaterialCommunityIcons
+                {(canGoNext || showLastStepHint) && <MaterialCommunityIcons
                   name={canGoNext ? "gesture-swipe-up" : "gesture-swipe-down"}
                   size={36}
                   color={TEXT_COLOR}
                   style={styles.hint}
                   accessibilityLabel={canGoNext ? "Swipe up to continue" : "Swipe down to go back"}
-                />
+                />}
               </Animated.View>
             </Animated.ScrollView>
           </GestureDetector>

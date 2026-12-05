@@ -2,7 +2,7 @@ import { View, StyleSheet, TextInput } from "react-native";
 
 import { SansProItalicText } from "@/components/styled/SansProText";
 import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
-import { PROMPT_FONT_SIZE } from "./ListForm";
+import { INPUT_FONT_SIZE, INPUT_LINE_HEIGHT, PROMPT_FONT_SIZE } from "./ListForm";
 
 // Controlled: the Gratitude screen owns the value and saves it as it changes
 // and when the user swipes up to the celebration.
@@ -49,5 +49,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 10,
     borderBottomWidth: 2,
+    fontSize: INPUT_FONT_SIZE,
+    lineHeight: INPUT_LINE_HEIGHT,
   },
 });

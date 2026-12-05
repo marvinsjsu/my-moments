@@ -3,7 +3,7 @@ import { Linking, View, StyleSheet } from "react-native";
 import { useIsFocused } from "expo-router";
 
 import PlantLoader from "./PlantLoader";
-import { SansProBoldText, SansProItalicText, SansProText } from "./SansProText";
+import { SansProItalicText, SansProText } from "./SansProText";
 import { getDailyQuote, getFallbackQuote, startJournalInit } from "../../storage/journal";
 import { ZenQuotesURL } from "../../constants/api";
 
@@ -39,12 +39,12 @@ export default function DailyQuote() {
 
   return(
     <View style={styles.container}>
-      <SansProBoldText style={styles.quote}>
-        &quot;{quote.quoteText}&quot;
-      </SansProBoldText>
-      <SansProItalicText style={styles.author}>
-        {quote.quoteAuthor}
+      <SansProItalicText style={styles.quote}>
+        {quote.quoteText}
       </SansProItalicText>
+      <SansProText style={styles.author}>
+        {quote.quoteAuthor}
+      </SansProText>
       {/* ZenQuotes' free tier asks for this credit; older and fallback quotes skip it. */}
       {quote.source === "zenquotes" && (
         <SansProText
@@ -70,17 +70,17 @@ const styles = StyleSheet.create({
     margin: 10,
     marginBottom: 10 + HINT_SPACING_EXTRA,
   },
-  // 1.5x the previous 30 / 38 (itself 1.25x the base 24).
+  // Bold italic (SansProItalicText). 1.5x the previous 30 / 38 (itself 1.25x
+  // the base 24), with the line height then raised 1.25x (57 -> 71).
   quote: {
     fontSize: 45,
-    lineHeight: 57,
-    fontWeight: "700",
-    fontFamily: "sans3-italic",
+    lineHeight: 71,
     textAlign: "center",
   },
+  // Upright; the gap above it is 1.75x the previous 8.
   author: {
     fontSize: 20,
-    marginTop: 8,
+    marginTop: 14,
     textAlign: "center",
   },
   credit: {
