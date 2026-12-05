@@ -9,6 +9,7 @@ import WorkoutTimer from "../components/styled/WorkoutTimer";
 import PressableText from "../components/styled/PressableText";
 import { SansProBoldText } from "../components/styled/SansProText";
 
+import useThemeColors from "../hooks/useThemeColors";
 import { useCountdown } from "../hooks/useCountdown";
 import { useWorkoutBySlug } from "../hooks/useWorkoutBySlug";
 
@@ -31,6 +32,7 @@ type DetailParams = {
 type Navigation = NativeStackHeaderProps & DetailParams;
 
 export default function WorkoutDetailScreen ({ route }: Navigation) {
+  const colors = useThemeColors();
   const [ sequence, setSequence ] = useState<SequenceItem[]>([]);
   const [ sequenceIdx, setSequenceIdx] = useState<number>(-1);
   const [ isWorkoutDone, setIsWorkoutDone ] = useState<boolean>(false);
@@ -113,7 +115,7 @@ export default function WorkoutDetailScreen ({ route }: Navigation) {
                 {idx < workout.sequence.length - 1 && (
                   <FontAwesome
                     name="arrow-circle-down"
-                    color={"black"}
+                    color={colors.icon}
                     size={32}
                   />
                 )}
@@ -122,7 +124,7 @@ export default function WorkoutDetailScreen ({ route }: Navigation) {
           </View>
         </Modal>
       </WorkoutItem>
-      <View style={styles.countdownContainer}>
+      <View style={[styles.countdownContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         {!isStarted && (
           <Countdown onDone={handlePressStart} />
         )}
@@ -150,7 +152,7 @@ export default function WorkoutDetailScreen ({ route }: Navigation) {
             <MaterialCommunityIcons
               onPress={handlePressReset}
               name="restart"
-              color="black"
+              color={colors.icon}
               size={64}
             />
           </View>
@@ -172,12 +174,6 @@ const styles = StyleSheet.create({
   },
   difficulty: {
     fontSize: 16,
-  },
-  item: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   modalContent: {
 
@@ -216,12 +212,10 @@ const styles = StyleSheet.create({
   },
   countdownContainer: {
     flex: 1,
-    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: "#bab4b4",
     marginTop: 10,
     marginBottom: 20,
   }

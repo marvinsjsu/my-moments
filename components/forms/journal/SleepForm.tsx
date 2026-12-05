@@ -4,6 +4,7 @@ import { AntDesign } from '@expo/vector-icons';
 import DateTimePicker from "@react-native-community/datetimepicker";
 
 import MoodForm from "./MoodForm";
+import useThemeColors from "../../../hooks/useThemeColors";
 import { SansProBoldText } from "../../styled/SansProText";
 import { getInitialSleepTime } from "../../../utils/time";
 import { MoodTypes, SleepTimeTypes } from "../../../constants";
@@ -14,6 +15,7 @@ type SleepFormProps = {
 };
 
 export default function SleepForm({ onSubmit }: SleepFormProps) {
+  const colors = useThemeColors();
   const initialWakeTime = new Date();
   const initialSleepTime = getInitialSleepTime();
 
@@ -46,7 +48,7 @@ export default function SleepForm({ onSubmit }: SleepFormProps) {
       {/* <Text>Shows location temp low and high, with icons</Text>
       <Text>How are you feeling now?</Text> */}
       <MoodForm onChange={(mood) => setMood(mood)}/>
-      <AntDesign name="arrowright" size={54} color="black" />
+      <AntDesign name="arrowright" size={54} color={colors.icon} />
     </View>
   );
 }

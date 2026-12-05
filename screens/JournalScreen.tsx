@@ -10,17 +10,19 @@ import { NativeStackHeaderProps } from "@react-navigation/native-stack";
 import { GratitudeFormData, JournalFormData } from "../types/data";
 
 import { JournalSteps } from "../constants";
+import useThemeColors from "../hooks/useThemeColors";
 
 
 export default function JournalScreen({ navigation }: NativeStackHeaderProps) {
 
+  const colors = useThemeColors();
   const [ step, setStep ] = useState<JournalSteps>(JournalSteps.Start);
 
   const handleSubmitGratitudeForm = (data: GratitudeFormData) => {};
   const handleSubmitJournalForm = (data: JournalFormData) => {};
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <DailyQuote />
       <SleepForm onSubmit={() => {}} />
       {/* <GratitudeForm onSubmit={handleSubmitGratitudeForm} /> */}
@@ -32,7 +34,6 @@ export default function JournalScreen({ navigation }: NativeStackHeaderProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },

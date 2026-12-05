@@ -4,7 +4,7 @@ import { Entypo } from '@expo/vector-icons';
 import { FontAwesome5 } from '@expo/vector-icons';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { COLORS } from "../../../constants/styles";
+import useThemeColors from "../../../hooks/useThemeColors";
 import { MoodTypes } from "../../../constants";
 
 const initialState = {
@@ -20,6 +20,7 @@ type MoodFormProps = {
 };
 
 export default function MoodForm({ onChange }: MoodFormProps) {
+  const colors = useThemeColors();
   const [ mood, setMood ] = useState(initialState);
 
   const handleOnPressMood = (selectedMood: MoodTypes) => {
@@ -32,32 +33,32 @@ export default function MoodForm({ onChange }: MoodFormProps) {
   return (
     <View style={styles.container}>
       <MaterialCommunityIcons
-        color={mood[MoodTypes.Sick] ? COLORS.moodIconSelected : COLORS.moodIconDefault}
+        color={mood[MoodTypes.Sick] ? colors.moodIconSelected : colors.moodIconDefault}
         onPress={() => handleOnPressMood(MoodTypes.Sick)}
         name="emoticon-sick-outline"
         size={52}
       />
       <FontAwesome5
-        color={mood[MoodTypes.Angry] ? COLORS.moodIconSelected : COLORS.moodIconDefault}
+        color={mood[MoodTypes.Angry] ? colors.moodIconSelected : colors.moodIconDefault}
         onPress={() => handleOnPressMood(MoodTypes.Angry)}
         name="angry"
         size={48}
       />
       <Entypo
-        color={mood[MoodTypes.Sad] ? COLORS.moodIconSelected : COLORS.moodIconDefault}
+        color={mood[MoodTypes.Sad] ? colors.moodIconSelected : colors.moodIconDefault}
         onPress={() => handleOnPressMood(MoodTypes.Sad)}
         name="emoji-sad"
         size={48}
       />
       {/* <FontAwesome5 name="meh" size={48} color="black" /> */}
       <Entypo
-        color={mood[MoodTypes.Happy] ? COLORS.moodIconSelected : COLORS.moodIconDefault}
+        color={mood[MoodTypes.Happy] ? colors.moodIconSelected : colors.moodIconDefault}
         onPress={() => handleOnPressMood(MoodTypes.Happy)}
         name="emoji-happy"
         size={48}
       />
       <MaterialCommunityIcons
-        color={mood[MoodTypes.Excited] ? COLORS.moodIconSelected : COLORS.moodIconDefault}
+        color={mood[MoodTypes.Excited] ? colors.moodIconSelected : colors.moodIconDefault}
         onPress={() => handleOnPressMood(MoodTypes.Excited)}
         name="emoticon-excited-outline"
         size={58}
