@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { View, Text, Button, StyleSheet } from "react-native";
 
 import DailyQuote from "../components/styled/DailyQuote";
-import SleepForm from "../components/forms/journal/SleepForm";
 import GratitudeForm from "../components/forms/journal/GratitudeForm";
 import JournalForm from "../components/forms/journal/JournalForm";
 
@@ -24,7 +23,6 @@ export default function JournalScreen({ navigation }: NativeStackHeaderProps) {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <DailyQuote />
-      <SleepForm onSubmit={() => {}} />
       {/* <GratitudeForm onSubmit={handleSubmitGratitudeForm} /> */}
       {/* <JournalForm onSubmit={handleSubmitJournalForm} /> */}
     </View>

@@ -3,16 +3,11 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { NavigationContainer, DefaultTheme, DarkTheme } from "@react-navigation/native";
 import { ColorSchemeName } from "react-native";
-import { Fontisto } from "@expo/vector-icons";
 import { Ionicons } from "@expo/vector-icons";
-import { Entypo } from "@expo/vector-icons";
 import { MaterialIcons } from '@expo/vector-icons';
 
-import HomeScreen from "../screens/HomeScreen";
 import FocusScreen from "../screens/FocusScreen";
-import PlannerScreen from "../screens/PlannerScreen";
 import JournalScreen from "../screens/JournalScreen";
-import WorkoutDetailScreen from "../screens/WorkoutDetailScreen";
 
 import { COLORS } from "../theme/colors";
 
@@ -40,11 +35,6 @@ function RootNavigator({ colorScheme }: NavigationProps) {
           options={defaultScreenOptions}
           name="Root"
         />
-        <Stack.Screen
-          component={WorkoutDetailScreen}
-          options={{ title: "Workout Detail" }}
-          name="WorkoutDetail"
-        />
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -70,34 +60,6 @@ function BottomTabNavigator() {
         name="Journal"
       />
       <BottomTab.Screen
-        options={{
-          // ...defaultScreenOptions,
-          tabBarIcon: ({ color, size }) => (
-            <Fontisto
-              name="sourcetree"
-              color={color}
-              size={size}
-            />
-          ),
-        }}
-        component={HomeScreen}
-        name="Home"
-      />
-      <BottomTab.Screen
-        component={PlannerScreen}
-        options={{
-          ...defaultScreenOptions,
-          tabBarIcon: ({ color, size }) => (
-            <Entypo
-              color={color}
-              size={size}
-              name="list"
-            />
-          ),
-        }}
-        name="Dailies"
-      />
-      <BottomTab.Screen
         component={FocusScreen}
         options={{
           ...defaultScreenOptions,
@@ -120,4 +82,3 @@ export default function Navigation({ colorScheme }: NavigationProps) {
     <RootNavigator colorScheme={colorScheme} />
   );
 }
-
