@@ -6,7 +6,8 @@ import HistoryButton from "@/components/buttons/HistoryButton";
 import ResetButton from "@/components/buttons/ResetButton";
 import { useGames } from "@/context/GamesContext";
 import { Cell, getTicTacToeWinner } from "@/utils/games";
-import { PRIMARY_GRAY, PRIMARY_YELLOW } from "@/constants/styles";
+import GradientBackground from "@/components/styled/GradientBackground";
+import { PRIMARY_YELLOW } from "@/constants/styles";
 
 const BOARD_SIZE = Math.min(320, Dimensions.get("window").width * 0.9);
 const CELL_SIZE = BOARD_SIZE / 3;
@@ -51,7 +52,7 @@ export default function TicTacToeScreen() {
       : `${activePlayer} moves`;
 
   return (
-    <View style={styles.container}>
+    <GradientBackground style={styles.container}>
       <Stack.Screen options={{ title: "tic-tac-toe", headerRight: () => <HistoryButton game="tic-tac-toe" /> }} />
       <Text style={styles.banner} accessibilityLiveRegion="polite">{banner}</Text>
       <View style={styles.board}>
@@ -76,7 +77,7 @@ export default function TicTacToeScreen() {
       <View style={styles.controls}>
         <ResetButton onPress={handlePressRestart} disabled={!isOver} />
       </View>
-    </View>
+    </GradientBackground>
   );
 }
 
@@ -86,7 +87,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 32,
-    backgroundColor: PRIMARY_GRAY,
   },
   banner: {
     fontSize: 24,

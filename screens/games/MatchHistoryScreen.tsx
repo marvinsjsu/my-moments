@@ -6,7 +6,8 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import Accordion from "@/components/styled/Accordion";
 import { useGames } from "@/context/GamesContext";
 import { groupMatchesByDay } from "@/utils/games";
-import { PRIMARY_GRAY, PRIMARY_YELLOW } from "@/constants/styles";
+import GradientBackground from "@/components/styled/GradientBackground";
+import { PRIMARY_YELLOW } from "@/constants/styles";
 
 import { GameType } from "@/types/data";
 
@@ -28,7 +29,7 @@ export default function MatchHistoryScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <GradientBackground style={styles.container}>
       <Stack.Screen options={{ title: `${game} history` }} />
       {sections.length > 0 ? (
         <ScrollView contentContainerStyle={styles.list}>
@@ -46,17 +47,16 @@ export default function MatchHistoryScreen() {
           onPress={handlePressClear}
           style={styles.clear}
         >
-          <MaterialCommunityIcons name="trash-can-outline" size={28} color="white" />
+          <MaterialCommunityIcons name="trash-can-outline" size={28} color={PRIMARY_YELLOW} />
         </Pressable>
       )}
-    </View>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: PRIMARY_GRAY,
   },
   list: {
     padding: 20,

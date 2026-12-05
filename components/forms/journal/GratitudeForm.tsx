@@ -3,7 +3,7 @@ import { useForm, Controller } from "react-hook-form";
 
 import { SansProBoldText } from "../../styled/SansProText";
 import PressableText from "../../styled/PressableText";
-import useThemeColors from "../../../hooks/useThemeColors";
+import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "../../../constants/styles";
 
 import { GratitudeFormData } from "../../../types/data";
 
@@ -18,7 +18,6 @@ const FIELDS: { name: keyof GratitudeFormData, placeholder: string }[] = [
 ];
 
 export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
-  const colors = useThemeColors();
   const { control, handleSubmit } = useForm<GratitudeFormData>();
 
   return (
@@ -32,8 +31,8 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
             key={name}
             render={({ field: {onChange, value}}) => (
               <TextInput
-                style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
-                placeholderTextColor={colors.placeholder}
+                style={[styles.textInput, { borderBottomColor: INPUT_BORDER_COLOR, color: TEXT_COLOR }]}
+                placeholderTextColor={PLACEHOLDER_COLOR}
                 onChangeText={onChange}
                 keyboardType="default"
                 autoCapitalize="none"

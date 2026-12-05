@@ -1,8 +1,8 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
 import { SansProBoldText, SansProText } from "./SansProText";
-import useThemeColors from "../../hooks/useThemeColors";
+import GradientBackground from "./GradientBackground";
 
 type PlaceholderScreenProps = {
   title: string,
@@ -11,14 +11,12 @@ type PlaceholderScreenProps = {
 };
 
 export default function PlaceholderScreen({ title, message, children }: PlaceholderScreenProps) {
-  const colors = useThemeColors();
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <GradientBackground style={styles.container}>
       <SansProBoldText style={styles.title}>{title}</SansProBoldText>
       <SansProText>{message}</SansProText>
       {children}
-    </View>
+    </GradientBackground>
   );
 }
 

@@ -2,8 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import { SansProBoldText, SansProText } from "./SansProText";
-import useThemeColors from "@/hooks/useThemeColors";
-import { PRIMARY_YELLOW } from "@/constants/styles";
+import { PRIMARY_YELLOW, TEXT_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
 import { getMonthGrid } from "@/utils/calendar";
 import { getDate } from "@/utils/time";
 
@@ -19,7 +18,6 @@ type Props = {
 const hasContent = (entry?: ThoughtEntry) => !!entry && (!!entry.journal || !!entry.gratitude);
 
 export default function ThoughtsCalendar({ entries }: Props) {
-  const colors = useThemeColors();
   const today = getDate();
   const [ cursor, setCursor ] = useState(() => {
     const now = new Date();
@@ -71,14 +69,14 @@ export default function ThoughtsCalendar({ entries }: Props) {
                 key={key}
                 style={[
                   styles.cell,
-                  key === today && { borderColor: colors.inputBorder, borderWidth: 1 },
+                  key === today && { borderColor: INPUT_BORDER_COLOR, borderWidth: 1 },
                   isSelected && { backgroundColor: PRIMARY_YELLOW },
                 ]}
                 onPress={() => setSelected(key)}
                 accessibilityLabel={key}
               >
                 {/* SansProText forces the theme font color, which would be unreadable on the yellow highlight. */}
-                <Text style={[styles.dayText, { color: isSelected ? "#000" : colors.text }]}>
+                <Text style={[styles.dayText, { color: isSelected ? "#000" : TEXT_COLOR }]}>
                   {Number(key.slice(8))}
                 </Text>
                 {hasContent(entries[key]) && (

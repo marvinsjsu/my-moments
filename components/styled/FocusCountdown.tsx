@@ -4,11 +4,10 @@ import { FontAwesome5 } from "@expo/vector-icons";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 import { useCountdown } from "../../hooks/useCountdown";
-import useThemeColors from "../../hooks/useThemeColors";
 
 import { countdownDisplay } from "../../utils/time";
 import { addFocusItem } from "../../storage/focus";
-import { PURPLE } from "../../constants/styles";
+import { PURPLE, TEXT_COLOR } from "../../constants/styles";
 
 const DEFAULT_DURATION = 25 * 60;
 const KEEP_AWAKE_TAG = "focus-countdown";
@@ -26,7 +25,6 @@ type FocusCountdownProp = {
 };
 
 export default function FocusCountdown({ activity, onDone }: FocusCountdownProp) {
-  const colors = useThemeColors();
   const [{ countDown, isStarted, isPaused }, { start, pause, reset }] = useCountdown(DEFAULT_DURATION);
   const [ selectedDuration, setSelectedDuration ] = useState<number>(DEFAULT_DURATION);
 
@@ -79,7 +77,7 @@ export default function FocusCountdown({ activity, onDone }: FocusCountdownProp)
       <View style={styles.column}>
         <View style={styles.center}>
           <Text style={styles.activity}>{activity}</Text>
-          <Text style={[styles.countdown, { color: colors.text }]}>
+          <Text style={styles.countdown}>
             {countdownDisplay(countDown)}
           </Text>
           <View style={styles.playRow}>
@@ -92,7 +90,7 @@ export default function FocusCountdown({ activity, onDone }: FocusCountdownProp)
               <FontAwesome5
                 name={isPaused ? "play" : "pause"}
                 size={48}
-                color="white"
+                color={TEXT_COLOR}
                 style={{ marginLeft: isPaused ? 12 : 4 }}
               />
             </Pressable>
@@ -123,7 +121,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   activity: {
-    color: PURPLE[800],
+    color: TEXT_COLOR,
     fontSize: 30,
     textAlign: "left",
     marginBottom: 40,
@@ -131,6 +129,7 @@ const styles = StyleSheet.create({
   countdown: {
     fontSize: 100,
     fontWeight: "bold",
+    color: TEXT_COLOR,
     marginBottom: 80,
   },
   playRow: {
@@ -154,12 +153,12 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: PURPLE[500],
+    backgroundColor: PURPLE[600],
     justifyContent: "center",
     alignItems: "center",
   },
   optionText: {
-    color: "white",
+    color: TEXT_COLOR,
     fontSize: 20,
     fontWeight: "bold",
   },

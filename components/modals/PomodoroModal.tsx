@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import Modal from "../styled/Modal";
 import IconButton from "../buttons/IconButton";
-import { PURPLE } from "../../constants/styles";
+import { TEXT_COLOR } from "../../constants/styles";
 
 export default function PomodoroModal() {
   return (
@@ -14,7 +14,7 @@ export default function PomodoroModal() {
         <View style={styles.buttonRow}>
           <IconButton
             accessibilityLabel="About the Pomodoro technique"
-            icon={<Ionicons name="information-circle-outline" size={40} color="white" />}
+            icon={<Ionicons name="information-circle-outline" size={40} color={TEXT_COLOR} />}
             onPress={onPress}
           />
         </View>
@@ -22,7 +22,7 @@ export default function PomodoroModal() {
       closeComponent={({ onPress }) => (
         <IconButton
           accessibilityLabel="Close"
-          icon={<Ionicons name="close" size={64} color={PURPLE[500]} />}
+          icon={<Ionicons name="close" size={64} color={TEXT_COLOR} />}
           onPress={onPress}
         />
       )}
@@ -86,19 +86,19 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   heading: {
-    color: PURPLE[800],
+    color: TEXT_COLOR,
     fontSize: 28,
     fontWeight: "bold",
     paddingTop: 16,
     paddingBottom: 16,
   },
   step: {
-    color: PURPLE[700],
+    color: TEXT_COLOR,
     fontSize: 20,
     fontWeight: "bold",
   },
   body: {
-    color: PURPLE[700],
+    color: TEXT_COLOR,
     fontSize: 20,
   },
 });

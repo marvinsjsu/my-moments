@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import IconButton from "@/components/buttons/IconButton";
 import { useTasks } from "@/context/TasksContext";
-import { PURPLE } from "@/constants/styles";
+import { CHROME_COLOR, INPUT_BORDER_COLOR, PLACEHOLDER_COLOR, TEXT_COLOR } from "@/constants/styles";
 
 export default function TasksPanel() {
   const { tasks, addTask, toggleTask, removeTask } = useTasks();
@@ -24,7 +24,7 @@ export default function TasksPanel() {
         <TextInput
           style={styles.input}
           placeholder="Add a task"
-          placeholderTextColor="hsla(360, 100%, 100%, 0.40)"
+          placeholderTextColor={PLACEHOLDER_COLOR}
           value={title}
           onChangeText={setTitle}
           onSubmitEditing={submit}
@@ -33,7 +33,7 @@ export default function TasksPanel() {
         />
         <IconButton
           accessibilityLabel="Add task"
-          icon={<Ionicons name="add-circle" size={36} color="white" />}
+          icon={<Ionicons name="add-circle" size={36} color={TEXT_COLOR} />}
           onPress={submit}
           disabled={!title.trim()}
         />
@@ -51,7 +51,7 @@ export default function TasksPanel() {
                 <Ionicons
                   name={item.completed ? "checkmark-circle" : "ellipse-outline"}
                   size={30}
-                  color="white"
+                  color={TEXT_COLOR}
                 />
               }
               onPress={() => toggleTask(item.id)}
@@ -61,7 +61,7 @@ export default function TasksPanel() {
             </Text>
             <IconButton
               accessibilityLabel={`Remove ${item.title}`}
-              icon={<Ionicons name="trash-outline" size={26} color="white" />}
+              icon={<Ionicons name="trash-outline" size={26} color={TEXT_COLOR} />}
               onPress={() => removeTask(item.id)}
             />
           </View>
@@ -74,12 +74,12 @@ export default function TasksPanel() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: PURPLE.violet800,
+    backgroundColor: CHROME_COLOR,
     paddingHorizontal: 16,
     paddingTop: 16,
   },
   heading: {
-    color: "white",
+    color: TEXT_COLOR,
     fontSize: 28,
     fontWeight: "bold",
     marginBottom: 16,
@@ -92,14 +92,14 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    color: "white",
+    color: TEXT_COLOR,
     fontSize: 20,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "white",
+    borderBottomColor: INPUT_BORDER_COLOR,
   },
   empty: {
-    color: PURPLE[300],
+    color: PLACEHOLDER_COLOR,
     fontSize: 18,
   },
   row: {
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    color: "white",
+    color: TEXT_COLOR,
     fontSize: 20,
   },
   done: {

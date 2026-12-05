@@ -1,14 +1,12 @@
 import { Text, TextProps } from "react-native";
 
-import useFontColor from "../../hooks/useFontColor";
+import { TEXT_COLOR } from "../../constants/styles";
 
 export function SansProText(props: TextProps) {
-  const color = useFontColor();
-
   return (
     <Text
       {...props}
-      style={[props.style, { fontFamily: "sanspro", color }]}
+      style={[props.style, { fontFamily: "sanspro", color: TEXT_COLOR }]}
     >
       {props.children}
     </Text>
@@ -16,15 +14,12 @@ export function SansProText(props: TextProps) {
 }
 
 export function SansProBoldText(props: TextProps) {
-  const color = useFontColor();
-
   return (
     <Text
       {...props}
-      style={[props.style, { fontFamily: "sanspro-bold", color }]}
+      style={[props.style, { fontFamily: "sanspro-bold", color: TEXT_COLOR }]}
     >
       {props.children}
     </Text>
   );
 }
-

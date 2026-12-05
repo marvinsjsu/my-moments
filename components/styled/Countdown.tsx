@@ -4,7 +4,7 @@ import { View, StyleSheet } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 
 import { SansProBoldText } from "./SansProText";
-import useThemeColors from "../../hooks/useThemeColors";
+import { TEXT_COLOR } from "../../constants/styles";
 
 const CountdownValues = ["Go!", "1", "2", "3"];
 
@@ -13,7 +13,6 @@ type CountdownProps = {
 };
 
 export default function Countdown({ onDone }: CountdownProps) {
-  const colors = useThemeColors();
   const [ idx, setIdx ] = useState<number>(CountdownValues.length - 1);
   const [ isStarted, setIsStarted ] = useState<boolean>(false);
 
@@ -69,7 +68,7 @@ export default function Countdown({ onDone }: CountdownProps) {
         <FontAwesome
           onPress={handlePressStart}
           name="play-circle-o"
-          color={colors.icon}
+          color={TEXT_COLOR}
           size={170}
         />
       </>

@@ -17,7 +17,8 @@ import {
   blankLabel,
   parseStory,
 } from "@/constants/madLibs";
-import { PRIMARY_GRAY, PRIMARY_YELLOW } from "@/constants/styles";
+import GradientBackground from "@/components/styled/GradientBackground";
+import { PRIMARY_YELLOW } from "@/constants/styles";
 
 // Picks a template other than `current`, so "new story" always changes it.
 const pickTemplate = (current?: MadLibTemplate): MadLibTemplate => {
@@ -43,71 +44,72 @@ export default function MadLibsScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <Stack.Screen options={{ title: "mad-libs" }} />
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
+    <GradientBackground>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <Text style={styles.title}>{template.title}</Text>
-        {isRevealed ? (
-          <Text style={styles.story}>
-            {parts.map((part, index) =>
-              "blank" in part ? (
-                <Text key={index} style={styles.filled}>{answers[index].trim()}</Text>
-              ) : (
-                part.text
-              )
+        <Stack.Screen options={{ title: "mad-libs" }} />
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.title}>{template.title}</Text>
+          {isRevealed ? (
+            <Text style={styles.story}>
+              {parts.map((part, index) =>
+                "blank" in part ? (
+                  <Text key={index} style={styles.filled}>{answers[index].trim()}</Text>
+                ) : (
+                  part.text
+                )
+              )}
+            </Text>
+          ) : (
+            blanks.map(({ part, index }) => (
+              <View key={index} style={styles.field}>
+                <Text style={styles.label}>
+                  {"blank" in part ? blankLabel(part.blank) : ""}
+                </Text>
+                <TextInput
+                  style={styles.input}
+                  value={answers[index] ?? ""}
+                  onChangeText={(text) => setAnswers((prev) => ({ ...prev, [index]: text }))}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  accessibilityLabel={"blank" in part ? blankLabel(part.blank) : undefined}
+                />
+              </View>
+            ))
+          )}
+          <View style={styles.actions}>
+            {!isRevealed && (
+              <Pressable
+                accessibilityRole="button"
+                disabled={!isComplete}
+                onPress={() => setIsRevealed(true)}
+                style={[styles.button, !isComplete && styles.disabled]}
+              >
+                <Text style={styles.buttonText}>read the story</Text>
+              </Pressable>
             )}
-          </Text>
-        ) : (
-          blanks.map(({ part, index }) => (
-            <View key={index} style={styles.field}>
-              <Text style={styles.label}>
-                {"blank" in part ? blankLabel(part.blank) : ""}
-              </Text>
-              <TextInput
-                style={styles.input}
-                value={answers[index] ?? ""}
-                onChangeText={(text) => setAnswers((prev) => ({ ...prev, [index]: text }))}
-                autoCapitalize="none"
-                autoCorrect={false}
-                accessibilityLabel={"blank" in part ? blankLabel(part.blank) : undefined}
-              />
-            </View>
-          ))
-        )}
-        <View style={styles.actions}>
-          {!isRevealed && (
             <Pressable
               accessibilityRole="button"
-              disabled={!isComplete}
-              onPress={() => setIsRevealed(true)}
-              style={[styles.button, !isComplete && styles.disabled]}
+              onPress={handlePressNewStory}
+              style={styles.button}
             >
-              <Text style={styles.buttonText}>read the story</Text>
+              <Text style={styles.buttonText}>new story</Text>
             </Pressable>
-          )}
-          <Pressable
-            accessibilityRole="button"
-            onPress={handlePressNewStory}
-            style={styles.button}
-          >
-            <Text style={styles.buttonText}>new story</Text>
-          </Pressable>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: PRIMARY_GRAY,
   },
   content: {
     padding: 24,
@@ -121,7 +123,7 @@ const styles = StyleSheet.create({
   story: {
     fontSize: 22,
     lineHeight: 36,
-    color: "white",
+    color: PRIMARY_YELLOW,
   },
   filled: {
     color: PRIMARY_YELLOW,
@@ -136,7 +138,7 @@ const styles = StyleSheet.create({
   },
   input: {
     fontSize: 20,
-    color: "white",
+    color: PRIMARY_YELLOW,
     paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: PRIMARY_YELLOW,

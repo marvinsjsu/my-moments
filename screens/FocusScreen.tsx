@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { useForm, Controller } from "react-hook-form";
 import { Drawer } from "react-native-drawer-layout";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,7 +13,8 @@ import TasksPanel from "../components/styled/TasksPanel";
 import IconButton from "../components/buttons/IconButton";
 import { TasksProvider } from "../context/TasksContext";
 
-import { PURPLE } from "../constants/styles";
+import GradientBackground from "../components/styled/GradientBackground";
+import { INPUT_BORDER_COLOR, PLACEHOLDER_COLOR, TEXT_COLOR } from "../constants/styles";
 
 // The timer lives in the main view; the tasks list slides in from the right.
 export default function FocusScreen() {
@@ -41,12 +41,7 @@ function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
   const { control, handleSubmit, reset } = useForm();
 
   return (
-    <LinearGradient
-      colors={[PURPLE[300], PURPLE.violet800]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.gradient}
-    >
+    <GradientBackground>
       <SafeAreaView style={styles.container}>
         <View style={styles.center}>
           <View style={styles.form}>
@@ -64,7 +59,7 @@ function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
                   autoCapitalize="none"
                   multiline={true}
                   autoCorrect={false}
-                  placeholderTextColor="hsla(360, 100%, 100%, 0.20)"
+                  placeholderTextColor={PLACEHOLDER_COLOR}
                 />
               )}
               control={control}
@@ -83,20 +78,17 @@ function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
           <PomodoroModal />
           <IconButton
             accessibilityLabel="Open tasks"
-            icon={<Ionicons name="checkbox-outline" size={40} color="white" />}
+            icon={<Ionicons name="checkbox-outline" size={40} color={TEXT_COLOR} />}
             onPress={onOpenTasks}
           />
           <FocusListModal />
         </View>
       </SafeAreaView>
-    </LinearGradient>
+    </GradientBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient: {
-    flex: 1,
-  },
   container: {
     flex: 1,
     justifyContent: "center",
@@ -116,17 +108,17 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   heading: {
-    color: "white",
+    color: TEXT_COLOR,
     fontSize: 24,
     fontWeight: "bold",
   },
   input: {
     width: "70%",
-    color: "white",
+    color: TEXT_COLOR,
     fontSize: 30,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "white",
+    borderBottomColor: INPUT_BORDER_COLOR,
   },
   footer: {
     width: "90%",

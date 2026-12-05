@@ -1,15 +1,16 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 import { FontAwesome5, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
-import { PRIMARY_GRAY, PRIMARY_YELLOW } from "@/constants/styles";
+import GradientBackground from "@/components/styled/GradientBackground";
+import { PRIMARY_YELLOW } from "@/constants/styles";
 
 export default function GamesScreen() {
   const router = useRouter();
 
   return (
-    <View style={styles.container}>
+    <GradientBackground style={styles.container}>
       <Pressable
         accessibilityRole="button"
         style={styles.gameLink}
@@ -34,7 +35,7 @@ export default function GamesScreen() {
         <FontAwesome5 name="book-open" size={52} color={PRIMARY_YELLOW} />
         <Text style={styles.linkText}>mad-libs</Text>
       </Pressable>
-    </View>
+    </GradientBackground>
   );
 }
 
@@ -44,7 +45,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: 16,
-    backgroundColor: PRIMARY_GRAY,
   },
   gameLink: {
     alignItems: "center",

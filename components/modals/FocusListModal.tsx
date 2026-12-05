@@ -8,7 +8,7 @@ import IconButton from "../buttons/IconButton";
 
 import { getFocusEntries } from "../../storage/focus";
 import { secondsToMinutes } from "../../utils/time";
-import { PURPLE } from "../../constants/styles";
+import { TEXT_COLOR } from "../../constants/styles";
 
 import { FocusItem } from "../../types/data";
 
@@ -35,7 +35,7 @@ export default function FocusListModal() {
         <View style={styles.buttonRow}>
           <IconButton
             accessibilityLabel="Focus history"
-            icon={<Ionicons name="list" size={40} color="white" />}
+            icon={<Ionicons name="list" size={40} color={TEXT_COLOR} />}
             onPress={() => {
               onPress();
               setCurrentTime();
@@ -47,7 +47,7 @@ export default function FocusListModal() {
         <IconButton
           accessibilityLabel="Close"
           onPress={onPress}
-          icon={<Ionicons name="close" size={64} color={PURPLE[500]} />}
+          icon={<Ionicons name="close" size={64} color={TEXT_COLOR} />}
         />
       )}
     >
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   heading: {
-    color: PURPLE[800],
+    color: TEXT_COLOR,
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 16,
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   item: {
-    color: PURPLE[800],
+    color: TEXT_COLOR,
     textAlign: "left",
     fontSize: 30,
     lineHeight: 40,
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   emptyHeading: {
-    color: PURPLE[800],
+    color: TEXT_COLOR,
     fontSize: 40,
     fontWeight: "bold",
   },
