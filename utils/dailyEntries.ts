@@ -84,6 +84,15 @@ export const formatPastMemory = ({ date, kind, text }: PastMemory): string => {
   return kind === "gratitude" ? `${when}, I was grateful for ${text}` : `${when}, ${text}`;
 };
 
+// What Gratitude's Done step shows. With no earlier memories it is the user's
+// first day: confetti the first time ever, then the meme on later swipes.
+export type CelebrationKind = "confetti" | "meme" | "memory";
+
+export const getCelebrationKind = (hasPastMemories: boolean, seenConfetti: boolean): CelebrationKind => {
+  if (hasPastMemories) return "memory";
+  return seenConfetti ? "meme" : "confetti";
+};
+
 // Whether a day has anything written, for the calendar's dots.
 export const hasContent = (entry?: DailyEntry): boolean =>
   !!entry && !!(entry.gratitude || entry.great || entry.affirmation || entry.journal);
