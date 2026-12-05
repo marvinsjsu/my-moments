@@ -28,3 +28,9 @@ export type FocusItem = {
   duration: number,
 };
 
+export type TaskItem = {
+  id: string,
+  title: string,
+  completed: boolean,
+};
+
