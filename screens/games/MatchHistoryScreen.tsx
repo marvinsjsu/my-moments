@@ -11,9 +11,11 @@ import { PRIMARY_YELLOW } from "@/constants/styles";
 
 import { GameType } from "@/types/data";
 
-export default function MatchHistoryScreen() {
+// Shared by the games Stack route (game from the `game` search param) and the
+// Tic-Tac-Toe drawer route (game passed as a prop).
+export default function MatchHistoryScreen({ game: gameProp }: { game?: GameType }) {
   const { game: gameParam } = useLocalSearchParams<{ game?: string }>();
-  const game: GameType = gameParam === "connect-four" ? "connect-four" : "tic-tac-toe";
+  const game: GameType = gameProp ?? (gameParam === "connect-four" ? "connect-four" : "tic-tac-toe");
   const { history, clearHistory } = useGames();
   const sections = groupMatchesByDay(history, game);
 
