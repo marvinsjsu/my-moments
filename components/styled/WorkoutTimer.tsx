@@ -5,6 +5,7 @@ import { FontAwesome } from "@expo/vector-icons";
 import { secondsToMinutes, countdownDisplay } from "../../utils/time";
 
 import { SansProBoldText } from "./SansProText";
+import useThemeColors from "../../hooks/useThemeColors";
 
 type WorkoutTimerProps = {
   name: string,
@@ -17,6 +18,7 @@ type WorkoutTimerProps = {
 export default function WorkoutTimer(props: WorkoutTimerProps) {
   const { name, count, isPaused, onPressStart, onPressPause } = props;
 
+  const colors = useThemeColors();
   const [_timeStr, mins, secs] = secondsToMinutes(count);
   const minsDisplay = mins === 0 ? "00" : (mins < 10) ? `0${mins}` : mins;
   const secsDisplay = secs < 10 ? `0${secs}` : secs;
@@ -35,7 +37,7 @@ export default function WorkoutTimer(props: WorkoutTimerProps) {
           <FontAwesome
             onPress={onPressStart}
             name="play-circle-o"
-            color="black"
+            color={colors.icon}
             size={100}
           />
         )
@@ -43,7 +45,7 @@ export default function WorkoutTimer(props: WorkoutTimerProps) {
           <FontAwesome
             onPress={onPressPause}
             name="pause-circle-o"
-            color="black"
+            color={colors.icon}
             size={100}
           />            
         ) 

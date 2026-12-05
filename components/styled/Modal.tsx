@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Modal as RNModal, StyleSheet, ModalProps as RNModalProps } from "react-native";
 
 import PressableText from "./PressableText";
+import useThemeColors from "../../hooks/useThemeColors";
 
 type PressTextProps = {
   closeComponent?: React.FC<{ onPress: () => void }>,
@@ -22,6 +23,7 @@ export default function Modal({
   closeText = "Close",
   openText = "Open",
 }: ModalProps) {
+  const colors = useThemeColors();
   const [ isModalVisible, setIsModalVisible ] = useState(false);
 
   return (
@@ -30,7 +32,7 @@ export default function Modal({
         visible={isModalVisible}
         animationType={animationType}
       >
-        <View style={styles.modalView}>
+        <View style={[styles.modalView, { backgroundColor: colors.background }]}>
           {children}
           {CloseComponent
             ? <CloseComponent onPress={() => setIsModalVisible(false)} />

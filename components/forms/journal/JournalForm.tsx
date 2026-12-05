@@ -4,6 +4,7 @@ import { useForm, Controller } from "react-hook-form";
 
 import { SansProBoldText } from "../../styled/SansProText";
 import PressableText from "../../styled/PressableText";
+import useThemeColors from "../../../hooks/useThemeColors";
 
 import { JournalFormData } from "../../../types/data";
 
@@ -12,6 +13,7 @@ type JournalFormProps = {
 };
 
 export default function JournalForm({ onSubmit }: JournalFormProps) {
+  const colors = useThemeColors();
   const { control, handleSubmit } = useForm();
 
   return (
@@ -23,7 +25,8 @@ export default function JournalForm({ onSubmit }: JournalFormProps) {
         <Controller
           render={({ field: {onChange, value}}) => (
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { borderColor: colors.inputBorder, color: colors.text }]}
+              placeholderTextColor={colors.placeholder}
               onChangeText={onChange}
               value={value}
             />
@@ -47,7 +50,6 @@ export default function JournalForm({ onSubmit }: JournalFormProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -62,6 +64,5 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderWidth: 2,
     borderRadius: 5,
-    borderColor: "#7d7373",
   }
 });

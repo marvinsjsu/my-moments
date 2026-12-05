@@ -3,6 +3,7 @@ import { useForm, Controller } from "react-hook-form";
 
 import { SansProBoldText } from "../../styled/SansProText";
 import PressableText from "../../styled/PressableText";
+import useThemeColors from "../../../hooks/useThemeColors";
 
 import { GratitudeFormData } from "../../../types/data";
 
@@ -11,6 +12,7 @@ type GratitudeFormProps = {
 };
 
 export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
+  const colors = useThemeColors();
   const { control, handleSubmit } = useForm();
 
   return (
@@ -22,7 +24,8 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
         <Controller
           render={({ field: {onChange, value}}) => (
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
+              placeholderTextColor={colors.placeholder}
               onChangeText={onChange}
               keyboardType="default"
               autoCapitalize="none"
@@ -42,7 +45,8 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
         <Controller
           render={({ field: {onChange, value}}) => (
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
+              placeholderTextColor={colors.placeholder}
               onChangeText={onChange}
               keyboardType="default"
               autoCapitalize="none"
@@ -61,7 +65,8 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
         <Controller
           render={({ field: {onChange, value}}) => (
             <TextInput
-              style={styles.textInput}
+              style={[styles.textInput, { borderBottomColor: colors.inputBorder, color: colors.text }]}
+              placeholderTextColor={colors.placeholder}
               onChangeText={onChange}
               keyboardType="default"
               autoCapitalize="none"
@@ -90,7 +95,6 @@ export default function GratitudeForm({ onSubmit }: GratitudeFormProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -103,8 +107,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 10,
     marginBottom: 10,
-    borderBottomColor: "#7d7373",
-    borderBottomWidth: 2,
+        borderBottomWidth: 2,
     // borderWidth: 2,
     // borderRadius: 5,
     // borderColor: "#7d7373",
