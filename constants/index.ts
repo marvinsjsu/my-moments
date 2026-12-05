@@ -4,6 +4,7 @@ export enum DataKeys {
   FocusData = "focus-data",
   TaskData = "task-data",
   MatchHistory = "match-history",
+  ThoughtsData = "thoughts-data",
 };
 
 export enum JournalDataKeys {
@@ -21,4 +22,5 @@ export enum JournalSteps {
   Gratitude = "gratitude",
   Journal = "journal",
   Save = "save",
+  Calendar = "calendar",
 };

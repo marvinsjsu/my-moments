@@ -23,6 +23,15 @@ export type DailyQuoteItem = {
   quoteLink?: string,
 };
 
+// One entry per day, stored in an object keyed by the day key (YYYY-MM-DD).
+export type ThoughtEntry = {
+  date: string,
+  gratitude?: GratitudeFormData,
+  journal?: string,
+};
+
+export type ThoughtEntries = Record<string, ThoughtEntry>;
+
 export type FocusItem = {
   activity: string,
   duration: number,
