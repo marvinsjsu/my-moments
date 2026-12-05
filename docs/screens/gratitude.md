@@ -39,7 +39,7 @@ The steps come from `GRATITUDE_STEPS` in `utils/dailyEntries.ts`: `Start → Gra
    - **Otherwise:** `PlantLoader once` grows the plant a single time and leaves it grown, above one random past memory: "On December 3, 2026, I was grateful for {answer}" or "On December 3, 2026, {affirmation}". Users who already had past entries never see the confetti or the meme.
    `getCelebrationKind` makes this choice. `GratitudeScreen` loads the flag before mounting the flow, so it is known by the first swipe. Each swipe up past the affirmation picks again. Swiping down returns to the affirmation. Reopening the tab still resumes on Affirmation, so the celebration only plays on a swipe.
 
-Below each step is a 54px `gesture-swipe-up` icon at 35% opacity. Done has no icon: `GratitudeFlow` passes `showLastStepHint={false}` to `SwipeFlow` (Journal keeps its swipe-down icon on the Calendar). There are no Continue or Submit buttons.
+Below each step is a 54px `gesture-swipe-up` icon at 20% opacity. Done has no icon: `GratitudeFlow` passes `showLastStepHint={false}` to `SwipeFlow` (Journal keeps its swipe-down icon on the Calendar). There are no Continue or Submit buttons.
 
 **Drafts and saving:** `GratitudeFlow` holds the form values, prefilled from today's saved entry. Each step saves when you swipe up past it; going back with a swipe down keeps what was typed but doesn't save it. The affirmation also saves as you type (the context batches writes), so it isn't lost if you leave without swiping.
 
