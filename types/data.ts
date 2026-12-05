@@ -34,3 +34,13 @@ export type TaskItem = {
   completed: boolean,
 };
 
+
+export type GameType = "tic-tac-toe" | "connect-four";
+
+// `winner` is the winning mark/color ("x", "o", "red", "yellow"), or null for a draw.
+export type Match = {
+  id: number,
+  game: GameType,
+  winner: string | null,
+  date: string,
+};
