@@ -3,30 +3,35 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
+import TimerRing from "./TimerRing";
 import { useCountdown } from "../../hooks/useCountdown";
 
 import { countdownDisplay } from "../../utils/time";
 import { addFocusItem } from "../../storage/focus";
 import { PURPLE, TEXT_COLOR } from "../../constants/styles";
 
-const DEFAULT_DURATION = 25 * 60;
 const KEEP_AWAKE_TAG = "focus-countdown";
 
-const DURATIONS: Record<string, number> = {
-  5: 5 * 60,
-  10: 10 * 60,
-  15: 15 * 60,
-  20: 20 * 60,
-};
+// Duration presets in minutes, matching MyMoment. The first is the default.
+const PRESET_MINUTES = [25, 20, 15];
+const DEFAULT_DURATION = PRESET_MINUTES[0] * 60;
 
 type FocusCountdownProp = {
   activity: string,
-  onDone: () => any,
+  // Called the moment the timer reaches zero.
+  onComplete?: () => void,
+  // Called after the completion pulse has finished.
+  onDone: () => void,
 };
 
-export default function FocusCountdown({ activity, onDone }: FocusCountdownProp) {
-  const [{ countDown, isStarted, isPaused }, { start, pause, reset }] = useCountdown(DEFAULT_DURATION);
+export default function FocusCountdown({ activity, onComplete, onDone }: FocusCountdownProp) {
+  // No initial value: the timer waits for the play button instead of auto-starting.
+  const [{ countDown, isStarted, isPaused }, { start, pause }] = useCountdown();
   const [ selectedDuration, setSelectedDuration ] = useState<number>(DEFAULT_DURATION);
+
+  // The hook stops at -1 and stays "started" until restarted, so this holds
+  // from the moment the timer reaches zero until the modal moves on.
+  const isComplete = isStarted && countDown === -1;
 
   const storeFocusItem = async () => {
     await addFocusItem({
@@ -50,55 +55,90 @@ export default function FocusCountdown({ activity, onDone }: FocusCountdownProp)
   }, [isStarted, isPaused]);
 
   useEffect(() => {
-    if (isStarted && countDown === -1) {
+    if (isComplete) {
       storeFocusItem();
-      onDone();
-      reset();
+      onComplete?.();
     }
-  }, [activity, countDown, isStarted]);
+  }, [isComplete]);
 
-  const displayOptionBtns = () => Object.entries(DURATIONS).map(([key, value]: [string, number]) => (
-    <Pressable
-      key={key}
-      accessibilityRole="button"
-      accessibilityLabel={`${key} minutes`}
-      style={styles.optionButton}
-      onPress={() => {
-        setSelectedDuration(value);
-        start(value);
-      }}
-    >
-      <Text style={styles.optionText}>{key}</Text>
-    </Pressable>
-  ));
+  let progress = 1;
+  let timeDisplay = countdownDisplay(selectedDuration);
+
+  if (isComplete) {
+    progress = 0;
+    timeDisplay = countdownDisplay(0);
+  } else if (isStarted) {
+    progress = Math.max(0, countDown) / selectedDuration;
+    timeDisplay = countdownDisplay(countDown);
+  }
+
+  const isRunning = isStarted && !isPaused;
+  const presetsDisabled = isStarted;
+
+  const onPlayPress = () => {
+    if (!isStarted) {
+      start(selectedDuration);
+    } else if (isPaused) {
+      start();
+    } else {
+      pause();
+    }
+  };
+
+  const playLabel = !isStarted ? "Start" : isPaused ? "Resume" : "Pause";
 
   return (
     <View style={styles.container}>
-      <View style={styles.column}>
-        <View style={styles.center}>
-          <Text style={styles.activity}>{activity}</Text>
-          <Text style={styles.countdown}>
-            {countdownDisplay(countDown)}
-          </Text>
-          <View style={styles.playRow}>
+      <Text style={styles.activity}>{activity}</Text>
+      <TimerRing progress={progress} pulse={isComplete} onPulseEnd={onDone}>
+        <Text
+          style={styles.countdown}
+          accessibilityRole="timer"
+          accessibilityLabel={`${timeDisplay} remaining`}
+        >
+          {timeDisplay}
+        </Text>
+      </TimerRing>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={playLabel}
+        disabled={isComplete}
+        style={({ pressed }) => [styles.playButton, pressed && styles.pressed]}
+        onPress={onPlayPress}
+      >
+        <FontAwesome5
+          name={isRunning ? "pause" : "play"}
+          size={48}
+          color={TEXT_COLOR}
+          // The play triangle looks off-center without a nudge to the right.
+          style={{ marginLeft: isRunning ? 0 : 8 }}
+        />
+      </Pressable>
+      <View style={styles.presets}>
+        {PRESET_MINUTES.map((minutes) => {
+          const duration = minutes * 60;
+          const isSelected = duration === selectedDuration;
+
+          return (
             <Pressable
+              key={minutes}
               accessibilityRole="button"
-              accessibilityLabel={isPaused ? "Resume" : "Pause"}
-              style={styles.playButton}
-              onPress={() => isPaused ? start() : pause()}
+              accessibilityLabel={`${minutes} minutes`}
+              accessibilityState={{ selected: isSelected, disabled: presetsDisabled }}
+              disabled={presetsDisabled}
+              style={[
+                styles.presetButton,
+                isSelected && styles.presetButtonSelected,
+                presetsDisabled && styles.disabled,
+              ]}
+              onPress={() => setSelectedDuration(duration)}
             >
-              <FontAwesome5
-                name={isPaused ? "play" : "pause"}
-                size={48}
-                color={TEXT_COLOR}
-                style={{ marginLeft: isPaused ? 12 : 4 }}
-              />
+              <Text style={[styles.presetText, isSelected && styles.presetTextSelected]}>
+                {minutes}
+              </Text>
             </Pressable>
-          </View>
-        </View>
-        <View style={styles.options}>
-          {displayOptionBtns()}
-        </View>
+          );
+        })}
       </View>
     </View>
   );
@@ -106,36 +146,22 @@ export default function FocusCountdown({ activity, onDone }: FocusCountdownProp)
 
 const styles = StyleSheet.create({
   container: {
-    width: "100%",
-    flex: 1,
-  },
-  column: {
     flex: 1,
     width: "100%",
     justifyContent: "center",
     alignItems: "center",
-    gap: 80,
-  },
-  center: {
-    alignItems: "center",
-    justifyContent: "center",
+    gap: 40,
   },
   activity: {
     color: TEXT_COLOR,
     fontSize: 30,
-    textAlign: "left",
-    marginBottom: 40,
+    textAlign: "center",
   },
   countdown: {
-    fontSize: 100,
+    fontSize: 64,
     fontWeight: "bold",
     color: TEXT_COLOR,
-    marginBottom: 80,
-  },
-  playRow: {
-    width: "100%",
-    justifyContent: "center",
-    alignItems: "center",
+    fontVariant: ["tabular-nums"],
   },
   playButton: {
     height: 100,
@@ -145,21 +171,34 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  options: {
+  pressed: {
+    opacity: 0.7,
+  },
+  presets: {
     flexDirection: "row",
     gap: 20,
   },
-  optionButton: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: PURPLE[600],
+  presetButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: 2,
+    borderColor: TEXT_COLOR,
     justifyContent: "center",
     alignItems: "center",
   },
-  optionText: {
+  presetButtonSelected: {
+    backgroundColor: TEXT_COLOR,
+  },
+  disabled: {
+    opacity: 0.4,
+  },
+  presetText: {
     color: TEXT_COLOR,
     fontSize: 20,
     fontWeight: "bold",
+  },
+  presetTextSelected: {
+    color: PURPLE[800],
   },
 });

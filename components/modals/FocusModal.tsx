@@ -68,10 +68,8 @@ export default function FocusModal({
         ) : (
           <FocusCountdown
             activity={activity}
-            onDone={() => {
-              Vibration.vibrate(VIBRATION_PATTERN);
-              setIsDone(true);
-            }}
+            onComplete={() => Vibration.vibrate(VIBRATION_PATTERN)}
+            onDone={() => setIsDone(true)}
           />
         )}
       </View>
