@@ -38,7 +38,7 @@ export default function DailyQuote() {
   return(
     <View style={styles.container}>
       <SansProBoldText style={styles.quote}>
-        "{quote.quoteText}"
+        &quot;{quote.quoteText}&quot;
       </SansProBoldText>
       <SansProBoldText style={styles.author}>
         - {quote.quoteAuthor}
