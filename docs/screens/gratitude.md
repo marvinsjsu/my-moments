@@ -12,7 +12,7 @@ The Gratitude tab (formerly "Thoughts") is a daily ritual: read a quote, write t
 | State | `context/DailyEntriesContext.tsx`, provided by `app/(tabs)/_layout.tsx` |
 | Storage | `storage/dailyEntries.ts` (entries), `storage/journal.ts` (daily quote) |
 | Steps | `components/styled/DailyQuote.tsx` (with `PlantLoader.tsx`), `components/forms/gratitude/` (`GratitudeForm`, `TodayGreatForm`, `AffirmationForm`, shared `ListForm`), `components/styled/GratitudeCelebration.tsx` (Done) |
-| Celebration | `components/styled/Confetti.tsx`; meme image `assets/memes/future-strengths.jpg`; "confetti seen" flag in `storage/celebration.ts`; past memories and `getCelebrationKind` in `utils/dailyEntries.ts` (`getPastMemories`, `pickRandom`, `formatPastMemory`) |
+| Celebration | `components/styled/Confetti.tsx`; animated meme `assets/memes/future-strengths.gif` (400px, 15fps, looping; converted from the source MP4); "confetti seen" flag in `storage/celebration.ts`; past memories and `getCelebrationKind` in `utils/dailyEntries.ts` (`getPastMemories`, `pickRandom`, `formatPastMemory`) |
 | Quote parsing | `utils/dailyQuote.ts` (`parseZenQuote`), tested in `__tests__/utils/dailyQuote.test.ts` |
 | Step order and value cleanup | `utils/dailyEntries.ts` (`GRATITUDE_STEPS`, `getInitialGratitudeStep`, `getAdjacentStep`, `normalizeList`, `normalizeText`) |
 | Tests | `__tests__/context/DailyEntriesContext.test.tsx`, `__tests__/utils/dailyEntries.test.ts` |
@@ -35,7 +35,7 @@ The steps come from `GRATITUDE_STEPS` in `utils/dailyEntries.ts`: `Start → Gra
 5. **Affirmation:** "Daily Affirmation" in the same style, with one input (same text size, "I am ..." placeholder).
 6. **Done:** `GratitudeCelebration`, reached only by swiping up past the affirmation. The swipe decides what it shows from the days *before* today (`getPastMemories`: every non-blank gratitude answer and affirmation):
    - **No earlier day has any (the user's first day), confetti never seen:** "Your first day of gratitude!" while `Confetti` falls over the whole screen. The confetti is rendered by `GratitudeFlow` outside `SwipeFlow`, so the scroll view doesn't clip it; it ignores touches and is hidden from VoiceOver. Playing it sets the `seen-first-day-confetti` flag (`DataKeys.SeenFirstDayConfetti`), so it plays only once ever.
-   - **First day, confetti already seen:** the "I don't have weak points / I only have future strengths" meme, with an accessibility label carrying its caption.
+   - **First day, confetti already seen:** the "I don't have weak points / I only have future strengths" meme, an animated GIF that loops, with an accessibility label carrying its caption.
    - **Otherwise:** `PlantLoader once` grows the plant a single time and leaves it grown, above one random past memory: "On December 3, 2026, I was grateful for {answer}" or "On December 3, 2026, {affirmation}". Users who already had past entries never see the confetti or the meme.
    `getCelebrationKind` makes this choice. `GratitudeScreen` loads the flag before mounting the flow, so it is known by the first swipe. Each swipe up past the affirmation picks again. Swiping down returns to the affirmation. Reopening the tab still resumes on Affirmation, so the celebration only plays on a swipe.
 
@@ -84,6 +84,7 @@ Below each step is a `gesture-swipe-up` icon at 50% opacity. Done has no icon: `
 
 - 2026-12-05: Doc created.
 - 2026-12-05: First-day confetti plays only once ever (stored flag); later first-day celebrations show a meme instead (Trello lh62zQXp).
+- 2026-12-05: The meme is now the animated GIF; it had shipped as a single still frame (Trello lh62zQXp).
 - 2026-12-05: Quote italic without quotation marks, line height 1.25×; author upright with 1.75× the gap above it. Numbers on the list inputs stay visible as labels. Input text 1.75× larger with 1.5× line spacing. No swipe icon on Done (Trello rTYAYgxd).
 - 2026-12-05: Swipe up/down replaces the Continue and Submit buttons, with drag-to-fade transitions. Steps save on swipe up and may be left blank. Calendar → Journal goes back with prefilled values. Daily quote is 1.25× larger (Trello EJ874KMC).
 - 2026-12-05: Daily quote from ZenQuotes (with its credit), 1.5× larger, with 1.5× the gap to the swipe icon. New Done step after the affirmation: confetti on the user's first day, otherwise the plant grows above a random past gratitude or affirmation (Trello 4ZscQFQV).

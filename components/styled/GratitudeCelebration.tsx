@@ -29,8 +29,9 @@ export default function GratitudeCelebration({ kind, memory }: GratitudeCelebrat
   if (kind === "meme") {
     return (
       <View style={styles.container}>
+        {/* An animated GIF that loops; React Native's Image plays GIFs on iOS. */}
         <Image
-          source={require("../../assets/memes/future-strengths.jpg")}
+          source={require("../../assets/memes/future-strengths.gif")}
           accessible
           accessibilityRole="image"
           accessibilityLabel="Meme of a toddler dancing: I don't have weak points, I only have future strengths."
