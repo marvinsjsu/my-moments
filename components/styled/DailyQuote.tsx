@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
-import { useIsFocused } from "@react-navigation/native";
+import { useIsFocused } from "expo-router";
 
 import { SansProBoldText } from "./SansProText";
 import { getDailyQuote, getFallbackQuote, startJournalInit } from "../../storage/journal";
@@ -38,7 +38,7 @@ export default function DailyQuote() {
   return(
     <View style={styles.container}>
       <SansProBoldText style={styles.quote}>
-        "{quote.quoteText}"
+        &quot;{quote.quoteText}&quot;
       </SansProBoldText>
       <SansProBoldText style={styles.author}>
         - {quote.quoteAuthor}

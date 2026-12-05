@@ -3,14 +3,40 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { useForm, Controller } from "react-hook-form";
+import { Drawer } from "react-native-drawer-layout";
+import { Ionicons } from "@expo/vector-icons";
 
 import FocusModal from "../components/modals/FocusModal";
 import FocusListModal from "../components/modals/FocusListModal";
 import PomodoroModal from "../components/modals/PomodoroModal";
 
+import TasksPanel from "../components/styled/TasksPanel";
+import IconButton from "../components/buttons/IconButton";
+import { TasksProvider } from "../context/TasksContext";
+
 import { PURPLE } from "../constants/styles";
 
+// The timer lives in the main view; the tasks list slides in from the right.
 export default function FocusScreen() {
+  const [ isDrawerOpen, setIsDrawerOpen ] = useState(false);
+
+  return (
+    <TasksProvider>
+      <Drawer
+        open={isDrawerOpen}
+        onOpen={() => setIsDrawerOpen(true)}
+        onClose={() => setIsDrawerOpen(false)}
+        drawerPosition="right"
+        drawerType="front"
+        renderDrawerContent={() => <TasksPanel />}
+      >
+        <FocusTimer onOpenTasks={() => setIsDrawerOpen(true)} />
+      </Drawer>
+    </TasksProvider>
+  );
+}
+
+function FocusTimer({ onOpenTasks }: { onOpenTasks: () => void }) {
   const [ activity, setActivity ] = useState("");
   const { control, handleSubmit, reset } = useForm();
 
@@ -55,6 +81,11 @@ export default function FocusScreen() {
         </View>
         <View style={styles.footer}>
           <PomodoroModal />
+          <IconButton
+            accessibilityLabel="Open tasks"
+            icon={<Ionicons name="checkbox-outline" size={40} color="white" />}
+            onPress={onOpenTasks}
+          />
           <FocusListModal />
         </View>
       </SafeAreaView>

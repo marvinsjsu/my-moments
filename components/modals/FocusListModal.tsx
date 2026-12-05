@@ -54,7 +54,7 @@ export default function FocusListModal() {
       <SafeAreaView style={styles.content}>
         {focusItems.length > 0 ? (
           <View style={styles.list}>
-            <Text style={styles.heading}>I've focused on ...</Text>
+            <Text style={styles.heading}>I&apos;ve focused on ...</Text>
             <FlatList
               style={styles.flatList}
               data={focusItems}
