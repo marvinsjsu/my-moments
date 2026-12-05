@@ -22,7 +22,7 @@ type Field = keyof SleepTimes;
 
 // Unset fields show `placeholder`; tapping one starts from the same time.
 const FIELDS: { name: Field, label: string, placeholder: string, defaultTime: string }[] = [
-  { name: "bedtime", label: "I went to sleep last night", placeholder: "9:30pm", defaultTime: "21:30" },
+  { name: "bedtime", label: "went to sleep last night at", placeholder: "9:30pm", defaultTime: "21:30" },
   { name: "wakeTime", label: "and woke up at", placeholder: "7am", defaultTime: "07:00" },
 ];
 
