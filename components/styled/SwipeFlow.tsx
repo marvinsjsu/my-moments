@@ -208,6 +208,6 @@ const styles = StyleSheet.create({
   },
   hint: {
     marginTop: 24,
-    opacity: 0.35,
+    opacity: 0.2,
   },
 });

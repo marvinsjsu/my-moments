@@ -29,7 +29,7 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
    - Today has a border, and days with anything written (gratitudes, "today great" answers, affirmation, sleep times or journal) have a dot.
    - Tapping a day shows everything written that day below the grid: gratitudes, "Today would be great if", the affirmation, sleep times and the journal text.
 
-Below each step is a 54px swipe icon at 35% opacity: `gesture-swipe-up` on Sleep and Journal, `gesture-swipe-down` on the Calendar.
+Below each step is a 54px swipe icon at 20% opacity: `gesture-swipe-up` on Sleep and Journal, `gesture-swipe-down` on the Calendar.
 
 Data is stored in the same daily entry as the Gratitude steps; see [gratitude.md](gratitude.md#data-model-and-saving). Sleep times are `sleep: { bedtime?, wakeTime? }`, each a 24-hour local `"HH:MM"` string; the bedtime is stored on the day you wake up, not the night before.
 
