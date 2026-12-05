@@ -4,9 +4,8 @@ import { SansProItalicText } from "@/components/styled/SansProText";
 import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
 import { PROMPT_FONT_SIZE } from "./ListForm";
 
-// Controlled: the Gratitude screen owns the value and saves it when the user
-// swipes up. It is the last step, so swiping down saves nothing; the screen
-// saves it as it changes instead.
+// Controlled: the Gratitude screen owns the value and saves it as it changes
+// and when the user swipes up to the celebration.
 type AffirmationFormProps = {
   value: string,
   onChange: (value: string) => void,

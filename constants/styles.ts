@@ -31,6 +31,9 @@ export const RING_TRACK_COLOR = "rgba(255, 211, 61, 0.2)";
 // The plant that grows while the daily quote loads (the pot uses PRIMARY_YELLOW).
 export const PLANT_GREEN = "#4ade80";
 
+// Confetti on the Gratitude celebration (first day only).
+export const CONFETTI_COLORS = [PRIMARY_YELLOW, PLANT_GREEN, "#f472b6", "#38bdf8", "#fb923c", "#ffffff"];
+
 export const STYLES = {
   borderRadius: 10,
 };

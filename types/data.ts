@@ -28,6 +28,9 @@ export type DailyQuoteItem = {
   senderName?: string,
   senderLink?: string,
   quoteLink?: string,
+  // Set on quotes fetched from ZenQuotes, which then show its credit. Older
+  // cached quotes (from forismatic) and the fallback quotes have none.
+  source?: "zenquotes",
 };
 
 // One entry per day, stored in an object keyed by the day key (YYYY-MM-DD).
