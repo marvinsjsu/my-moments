@@ -53,7 +53,7 @@ Each run works in its own git worktree under `.claude/worktrees/`, so several se
 - Follow the conventions described in `CLAUDE.md`:
   - persistence goes through the helpers in `storage/`, with keys in `constants/`
   - shared types go in `types/data.ts`
-  - UI is built with NativeBase
+  - UI is built with plain React Native components and `StyleSheet`, with colors in `constants/styles.ts`
   - screens are registered in `navigation/index.tsx`
 - Treat each checklist item as an acceptance criterion. Track which ones you have completed.
 - Keep the change scoped to the card. If you notice unrelated bugs, list them in the report instead of fixing them.

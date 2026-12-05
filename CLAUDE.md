@@ -21,9 +21,9 @@ Features are tracked as Trello cards. `/implement-feature <card-id|url>` (in [.c
 
 ## Architecture
 
-- **Entry**: [App.tsx](App.tsx) wraps the app in `SafeAreaProvider` → `SSRProvider` → `NativeBaseProvider` (custom theme from [theme/](theme/), LinearGradient registered as a dependency) → `Navigation`. Rendering is blocked until `useCachedResources` finishes loading fonts.
+- **Entry**: [App.tsx](App.tsx) wraps the app in `SafeAreaProvider` → `Navigation`. Rendering is blocked until `useCachedResources` finishes loading fonts.
 - **Navigation** ([navigation/index.tsx](navigation/index.tsx)): a native stack containing `Root` (a bottom-tab navigator: Journal, Focus). The light/dark React Navigation theme follows the system color scheme.
-- **UI**: screens in [screens/](screens/) compose components from [components/](components/) (`styled/`, `modals/`, `forms/journal`, `buttons/`) built on NativeBase. Forms use `react-hook-form`.
+- **UI**: screens in [screens/](screens/) compose components from [components/](components/) (`styled/`, `modals/`, `forms/journal`, `buttons/`) built with plain React Native (`StyleSheet`). Colors live in [constants/styles.ts](constants/styles.ts): the light/dark palettes behind `useThemeColors`, the `PRIMARY_GRAY`/`PRIMARY_YELLOW` constants shared with the MyMoment app, and the `PURPLE` palette used by the Focus UI. Forms use `react-hook-form`.
 - **Persistence**: all data is local, via AsyncStorage. [storage/index.ts](storage/index.ts) holds generic JSON helpers (`storeData`, `getData`, `containsKey`, `removeItem`); feature modules ([storage/focus.ts](storage/focus.ts), [storage/journal.ts](storage/journal.ts)) build on them. Data left behind by removed features (e.g. the `workout-data` key) is intentionally not deleted from devices. Storage keys live in [constants/](constants/). Focus entries are stored as one object keyed by a per-day key (`FocusEntries-<date>`, via `utils/time.getDate`), so data is bucketed by day.
 - **Hooks** ([hooks/](hooks/)): `useCountdown` drives timers (ticks per second); `useCachedResources` loads fonts and runs startup migrations.
 - **Types**: shared types are in [types/data.ts](types/data.ts).

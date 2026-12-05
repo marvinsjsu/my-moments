@@ -1,87 +1,106 @@
 import React, { useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { useForm, Controller } from "react-hook-form";
-import {
-  Box,
-  Stack,
-  Input,
-  Center,
-  HStack,
-  Heading,
-  FormControl,
-} from "native-base";
 
 import FocusModal from "../components/modals/FocusModal";
 import FocusListModal from "../components/modals/FocusListModal";
 import PomodoroModal from "../components/modals/PomodoroModal";
+
+import { PURPLE } from "../constants/styles";
 
 export default function FocusScreen() {
   const [ activity, setActivity ] = useState("");
   const { control, handleSubmit, reset } = useForm();
 
   return (
-    <Box
-      bg={{
-        linearGradient: {
-          colors: ['purple.300', 'violet.800'],
-          start: [0, 0],
-          end: [1, 1]
-        }
-      }} 
-      flex={1}
-      justifyContent="center"
-      alignItems="center"
-      paddingTop={12}
-      safeArea
+    <LinearGradient
+      colors={[PURPLE[300], PURPLE.violet800]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.gradient}
     >
-      <Center height="100%">
-        <Box w="100%">
-          <FormControl isRequired>
-            <Stack space={4} w="100%" maxW="500px" mx="auto">
-              {/* <FormControl.Label> */}
-              <Heading color="white" size="lg">
-                I am focusing on ...
-              </Heading>
-              {/* </FormControl.Label> */}
-              <Controller
-                render={({ field: {onChange, value}}) => (
-                  <Input
-                    fontSize="3xl"
-                    color="white"
-                    w="70%"
-                    type="text"
-                    placeholder="coding"
-                    size="xxl"
-                    value={value}
-                    onChangeText={(activity) => {
-                      onChange(activity);
-                      setActivity(activity);
-                    }}
-                    variant="underlined"
-                    autoCapitalize="none"
-                    multiline={true}
-                    autoCorrect={false}
-                    placeholderTextColor="hsla(360, 100%, 100%, 0.20)"
-                    _ios={{ borderBottomColor: "white" }}
-                  />
-                )}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-                name="activity"
-              />
-              <FocusModal
-                activity={activity}
-                backButtonCallback={reset}
-              />
-            </Stack>
-          </FormControl>
-        </Box>
-      </Center>
-      <HStack width="90%" maxW="500px" justifyContent="space-between">
-        <PomodoroModal />
-        <FocusListModal />
-      </HStack>
-    </Box>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.center}>
+          <View style={styles.form}>
+            <Text style={styles.heading}>I am focusing on ...</Text>
+            <Controller
+              render={({ field: {onChange, value}}) => (
+                <TextInput
+                  style={styles.input}
+                  placeholder="coding"
+                  value={value}
+                  onChangeText={(activity) => {
+                    onChange(activity);
+                    setActivity(activity);
+                  }}
+                  autoCapitalize="none"
+                  multiline={true}
+                  autoCorrect={false}
+                  placeholderTextColor="hsla(360, 100%, 100%, 0.20)"
+                />
+              )}
+              control={control}
+              rules={{
+                required: true,
+              }}
+              name="activity"
+            />
+            <FocusModal
+              activity={activity}
+              backButtonCallback={reset}
+            />
+          </View>
+        </View>
+        <View style={styles.footer}>
+          <PomodoroModal />
+          <FocusListModal />
+        </View>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
+
+const styles = StyleSheet.create({
+  gradient: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingTop: 48,
+  },
+  center: {
+    height: "100%",
+    width: "100%",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  form: {
+    width: "100%",
+    maxWidth: 500,
+    gap: 16,
+    alignSelf: "center",
+  },
+  heading: {
+    color: "white",
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  input: {
+    width: "70%",
+    color: "white",
+    fontSize: 30,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "white",
+  },
+  footer: {
+    width: "90%",
+    maxWidth: 500,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+});
