@@ -2,6 +2,7 @@
 export enum DataKeys {
   JournalData = "journal-data",
   FocusData = "focus-data",
+  TaskData = "task-data",
 };
 
 export enum JournalDataKeys {
