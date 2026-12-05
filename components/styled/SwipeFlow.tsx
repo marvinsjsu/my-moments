@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   Keyboard,
   KeyboardAvoidingView,
   LayoutChangeEvent,
   Platform,
+  ScrollView,
+  StyleProp,
   StyleSheet,
   View,
+  ViewStyle,
 } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -19,6 +22,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppTheme } from "@/context/ThemeContext";
 import { getAdjacentStep } from "@/utils/dailyEntries";
@@ -34,6 +38,8 @@ const EXIT_MS = 180;
 const ENTER_MS = 240;
 // The swipe up/down icon under each step.
 const HINT_SIZE = 54;
+// Space between the top safe-area inset and a pinned step.
+const TOP_GAP = 16;
 
 type Direction = 1 | -1;
 
@@ -48,10 +54,44 @@ type SwipeFlowProps<S extends string> = {
   // Whether the last step shows its swipe-down icon (Gratitude's Done step
   // doesn't). Defaults to true.
   showLastStepHint?: boolean,
-  // Steps laid out from the top of the screen (in normal flow, scrolling when
-  // taller than it) instead of vertically centered, e.g. the Journal calendar.
-  topAlignedSteps?: readonly S[],
+  // Steps that fill the screen below the safe area instead of being centered
+  // in a scrolling page. They stay put and scroll their own content with
+  // SwipeFlowScrollView, e.g. the Journal calendar's day details.
+  pinnedSteps?: readonly S[],
 };
+
+type FlowScroll = {
+  gesture: ReturnType<typeof Gesture.Native>,
+  scrollProps: Partial<React.ComponentProps<typeof Animated.ScrollView>>,
+};
+
+const FlowScrollContext = createContext<FlowScroll | null>(null);
+
+type SwipeFlowScrollViewProps = {
+  style?: StyleProp<ViewStyle>,
+  contentContainerStyle?: StyleProp<ViewStyle>,
+  children: React.ReactNode,
+};
+
+// The scrolling part of a pinned step. Swipes change step only once it is
+// scrolled to the matching edge, like the flow's own page scroll.
+export function SwipeFlowScrollView({ style, contentContainerStyle, children }: SwipeFlowScrollViewProps) {
+  const flowScroll = useContext(FlowScrollContext);
+  if (!flowScroll) {
+    return <ScrollView style={style} contentContainerStyle={contentContainerStyle}>{children}</ScrollView>;
+  }
+  return (
+    <GestureDetector gesture={flowScroll.gesture}>
+      <Animated.ScrollView
+        style={style}
+        contentContainerStyle={contentContainerStyle}
+        {...flowScroll.scrollProps}
+      >
+        {children}
+      </Animated.ScrollView>
+    </GestureDetector>
+  );
+}
 
 // A vertical, swipe-driven sequence of steps (used by the Gratitude and
 // Journal tabs). Each step fades and slides with the finger.
@@ -61,9 +101,10 @@ export default function SwipeFlow<S extends string>({
   renderStep,
   onLeaveForward,
   showLastStepHint = true,
-  topAlignedSteps,
+  pinnedSteps,
 }: SwipeFlowProps<S>) {
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const [ step, setStep ] = useState<S>(initialStep);
 
   const translateY = useSharedValue(0);
@@ -160,6 +201,33 @@ export default function SwipeFlow<S extends string>({
     transform: [{ translateY: translateY.get() }],
   }));
 
+  // Wires whichever scroll view is showing (the flow's own, or a pinned step's
+  // SwipeFlowScrollView) to the edge checks above.
+  const scrollProps = {
+    keyboardShouldPersistTaps: "handled" as const,
+    bounces: false,
+    onScroll,
+    scrollEventThrottle: 16,
+    onLayout: (e: LayoutChangeEvent) => viewportHeight.set(e.nativeEvent.layout.height),
+    onContentSizeChange: (_: number, height: number) => contentHeight.set(height),
+  };
+  const flowScroll: FlowScroll = { gesture: scrollNative, scrollProps };
+
+  const isPinned = pinnedSteps?.includes(step) ?? false;
+  const stepView = (
+    <Animated.View style={[styles.step, isPinned && styles.stepPinned, stepStyle]}>
+      {renderStep(step)}
+      {/* The last step points back down; every other step points up. */}
+      {(canGoNext || showLastStepHint) && <MaterialCommunityIcons
+        name={canGoNext ? "gesture-swipe-up" : "gesture-swipe-down"}
+        size={HINT_SIZE}
+        color={colors.text}
+        style={styles.hint}
+        accessibilityLabel={canGoNext ? "Swipe up to continue" : "Swipe down to go back"}
+      />}
+    </Animated.View>
+  );
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -167,29 +235,24 @@ export default function SwipeFlow<S extends string>({
     >
       <GestureDetector gesture={pan}>
         <View style={styles.container}>
-          <GestureDetector gesture={scrollNative}>
-            <Animated.ScrollView
-              contentContainerStyle={[styles.content, topAlignedSteps?.includes(step) && styles.contentTop]}
-              keyboardShouldPersistTaps="handled"
-              bounces={false}
-              onScroll={onScroll}
-              scrollEventThrottle={16}
-              onLayout={(e: LayoutChangeEvent) => viewportHeight.set(e.nativeEvent.layout.height)}
-              onContentSizeChange={(_, height) => contentHeight.set(height)}
-            >
-              <Animated.View style={[styles.step, stepStyle]}>
-                {renderStep(step)}
-                {/* The last step points back down; every other step points up. */}
-                {(canGoNext || showLastStepHint) && <MaterialCommunityIcons
-                  name={canGoNext ? "gesture-swipe-up" : "gesture-swipe-down"}
-                  size={HINT_SIZE}
-                  color={colors.text}
-                  style={styles.hint}
-                  accessibilityLabel={canGoNext ? "Swipe up to continue" : "Swipe down to go back"}
-                />}
-              </Animated.View>
-            </Animated.ScrollView>
-          </GestureDetector>
+          {isPinned ? (
+            // Fills the screen below the status bar / Dynamic Island; the step
+            // scrolls its own content through SwipeFlowScrollView.
+            <FlowScrollContext.Provider value={flowScroll}>
+              <View style={[styles.container, styles.pinned, { paddingTop: insets.top + TOP_GAP }]}>
+                {stepView}
+              </View>
+            </FlowScrollContext.Provider>
+          ) : (
+            <GestureDetector gesture={scrollNative}>
+              <Animated.ScrollView
+                contentContainerStyle={styles.content}
+                {...scrollProps}
+              >
+                {stepView}
+              </Animated.ScrollView>
+            </GestureDetector>
+          )}
         </View>
       </GestureDetector>
     </KeyboardAvoidingView>
@@ -206,13 +269,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingVertical: 40,
   },
-  contentTop: {
-    justifyContent: "flex-start",
+  pinned: {
+    paddingBottom: 16,
   },
   step: {
     alignItems: "center",
     justifyContent: "center",
     gap: 20,
+  },
+  stepPinned: {
+    flex: 1,
+    justifyContent: "flex-start",
   },
   hint: {
     marginTop: 24,

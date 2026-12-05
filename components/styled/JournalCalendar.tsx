@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 
 import { SansProBoldText, SansProText } from "./SansProText";
+import { SwipeFlowScrollView } from "./SwipeFlow";
 import { useAppTheme } from "@/context/ThemeContext";
 import { getMonthGrid } from "@/utils/calendar";
 import { hasContent } from "@/utils/dailyEntries";
@@ -12,9 +13,9 @@ import { DailyEntries, GratitudeFormData, TodayGreatFormData } from "@/types/dat
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const CALENDAR_WIDTH = 320;
 
-// The selected day's details: text is twice React Native's 14px default with a
+// The selected day's details: text is 1.5x React Native's 14px default with a
 // 1.5x line height; the date and section headings are 1.75x that text.
-const DETAIL_FONT_SIZE = 28;
+const DETAIL_FONT_SIZE = 21;
 const DETAIL_LINE_HEIGHT = DETAIL_FONT_SIZE * 1.5;
 const HEADING_FONT_SIZE = DETAIL_FONT_SIZE * 1.75;
 // Space between the calendar grid and the date (1.5x the former 16px).
@@ -99,7 +100,8 @@ export default function JournalCalendar({ entries }: Props) {
         </View>
       ))}
 
-      <View style={styles.detail}>
+      {/* Only the details scroll; the month grid above stays put. */}
+      <SwipeFlowScrollView style={styles.detailScroll} contentContainerStyle={styles.detail}>
         <SansProBoldText style={styles.heading}>{formatDayHeading(selected)}</SansProBoldText>
         {!hasContent(entry) && (
           <SansProText style={styles.text}>No entry for this day.</SansProText>
@@ -143,13 +145,14 @@ export default function JournalCalendar({ entries }: Props) {
             <SansProText style={styles.text}>{entry.journal}</SansProText>
           </>
         )}
-      </View>
+      </SwipeFlowScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { width: CALENDAR_WIDTH },
+  // Fills the pinned step's height, so the details below the grid can scroll.
+  container: { width: CALENDAR_WIDTH, flex: 1 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -168,7 +171,8 @@ const styles = StyleSheet.create({
   },
   dayText: { fontFamily: "sanspro", fontSize: 16 },
   dot: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
-  detail: { marginTop: DETAIL_MARGIN_TOP, gap: 4 },
+  detailScroll: { flex: 1, marginTop: DETAIL_MARGIN_TOP },
+  detail: { gap: 4, paddingBottom: 16 },
   heading: { fontSize: HEADING_FONT_SIZE, lineHeight: HEADING_FONT_SIZE * 1.2 },
   text: { fontSize: DETAIL_FONT_SIZE, lineHeight: DETAIL_LINE_HEIGHT },
   label: { marginTop: 16 },
