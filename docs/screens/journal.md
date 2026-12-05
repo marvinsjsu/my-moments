@@ -12,7 +12,7 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
 | State | `context/DailyEntriesContext.tsx`, shared with Gratitude via `app/(tabs)/_layout.tsx` |
 | Steps | `components/forms/journal/SleepForm.tsx`, `components/forms/journal/JournalForm.tsx`, `components/styled/JournalCalendar.tsx` |
 | Step order | `utils/dailyEntries.ts` (`JOURNAL_STEPS`, `getInitialJournalStep`, `normalizeSleep`, `hasContent`) |
-| Date and time formatting | `utils/time.ts` (`formatWeekdayDate`, `formatClockTime`, `clockTimeToDate`, `formatClockTime12`) |
+| Date and time formatting | `utils/time.ts` (`formatWeekday`, `formatLongDate`, `formatClockTime`, `clockTimeToDate`, `formatClockTime12`) |
 | Calendar grid | `utils/calendar.ts` (`getMonthGrid`) |
 | Tests | `__tests__/utils/dailyEntries.test.ts`, `__tests__/utils/calendar.test.ts`, `__tests__/utils/time.test.ts` |
 
@@ -20,7 +20,7 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
 
 `Sleep → Journal → Calendar`. `JournalScreen` waits for entries to load, then mounts `JournalFlow`, which resumes after the last step saved today: the Calendar if today's journal is saved, the Journal if only the sleep times are, and Sleep otherwise.
 
-1. **Sleep:** today's date with the month spelled out (e.g. "Saturday, December 5, 2026", 1.75x the prompt size) over two centered fields, "I went to sleep last night" and "and woke up at". Until tapped, they show the placeholders "9:30pm" and "7am". Times are 1.5x the Gratitude input size (the iOS compact picker is scaled 1.5x to match). The gap between the date and the fields, and between the fields and the swipe icon, is twice the default.
+1. **Sleep:** today's weekday ("Saturday", 1.75x the prompt size) with the date below it ("December 5, 2026", 0.8x the weekday), over two centered fields labeled "I went to sleep last night" and "and woke up at" (1.4x the prompt size). Until tapped, the fields show the placeholders "9:30pm" and "7am". Times are 1.5x the Gratitude input size with 2.25x its line height (the iOS compact picker is scaled 1.5x to match), in fields at least 120px wide. The gap between the date and the fields, and between the fields and the swipe icon, is twice the default.
    - iOS: tapping sets the placeholder's time (9:30 PM or 7:00 AM) and swaps in the compact `@react-native-community/datetimepicker`, whose wheel opens in a native popover (an inline spinner would fight the flow's vertical swipe).
    - Android: tapping opens the clock dialog (`DateTimePickerAndroid.open`); only a confirmed pick is kept.
    - Either or both may be left unset. The times save when you swipe up to the journal.

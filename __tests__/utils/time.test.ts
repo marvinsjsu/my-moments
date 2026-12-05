@@ -5,7 +5,7 @@ import {
   formatClockTime12,
   formatDateKey,
   formatLongDate,
-  formatWeekdayDate,
+  formatWeekday,
   getDate,
   secondsToMinutes,
 } from "@/utils/time";
@@ -73,10 +73,10 @@ describe("countdownDisplay", () => {
   });
 });
 
-describe("formatWeekdayDate", () => {
-  it("shows the weekday and the full month", () => {
-    expect(formatWeekdayDate(new Date(2026, 11, 5))).toBe("Saturday, December 5, 2026");
-    expect(formatWeekdayDate(new Date(2027, 0, 31))).toBe("Sunday, January 31, 2027");
+describe("formatWeekday", () => {
+  it("shows the full weekday name", () => {
+    expect(formatWeekday(new Date(2026, 11, 5))).toBe("Saturday");
+    expect(formatWeekday(new Date(2027, 0, 31))).toBe("Sunday");
   });
 });
 

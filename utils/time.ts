@@ -52,11 +52,8 @@ const WEEKDAY_NAMES = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ];
 
-// "Saturday, December 5, 2026", locale-independent like formatLongDate.
-export const formatWeekdayDate = (date: Date) => {
-  const month = MONTH_NAMES[date.getMonth()];
-  return `${WEEKDAY_NAMES[date.getDay()]}, ${month} ${date.getDate()}, ${date.getFullYear()}`;
-};
+// "Saturday", locale-independent like formatLongDate.
+export const formatWeekday = (date: Date) => WEEKDAY_NAMES[date.getDay()];
 
 // A Date's local time as "HH:MM" (24-hour), the stored form of sleep times.
 export const formatClockTime = (date: Date) => `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
