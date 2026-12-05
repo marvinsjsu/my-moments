@@ -28,6 +28,9 @@ export const INPUT_BORDER_COLOR = SECONDARY_YELLOW;
 // Unfilled part of the Focus timer's progress ring.
 export const RING_TRACK_COLOR = "rgba(255, 211, 61, 0.2)";
 
+// The plant that grows while the daily quote loads (the pot uses PRIMARY_YELLOW).
+export const PLANT_GREEN = "#4ade80";
+
 export const STYLES = {
   borderRadius: 10,
 };

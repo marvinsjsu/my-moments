@@ -1,0 +1,80 @@
+# Gratitude
+
+The Gratitude tab (formerly "Thoughts") is a daily ritual: read a quote, write three things you're grateful for, three things that would make today great, then a daily affirmation. You move between the steps by swiping up (next) and down (back). It resumes wherever you left off today. Journal writing and the calendar of past days moved to the [Journal tab](journal.md).
+
+## Files
+
+| Role | File |
+| --- | --- |
+| Route | `app/(tabs)/index.tsx` (re-exports the screen; it stays `index` so Gratitude is the first tab) |
+| Screen | `screens/GratitudeScreen.tsx` |
+| Swipe flow | `components/styled/SwipeFlow.tsx` (shared with Journal) |
+| State | `context/DailyEntriesContext.tsx`, provided by `app/(tabs)/_layout.tsx` |
+| Storage | `storage/dailyEntries.ts` (entries), `storage/journal.ts` (daily quote) |
+| Steps | `components/styled/DailyQuote.tsx` (with `PlantLoader.tsx`), `components/forms/gratitude/` (`GratitudeForm`, `TodayGreatForm`, `AffirmationForm`, shared `ListForm`) |
+| Step order and value cleanup | `utils/dailyEntries.ts` (`GRATITUDE_STEPS`, `getInitialGratitudeStep`, `getAdjacentStep`, `normalizeList`, `normalizeText`) |
+| Tests | `__tests__/context/DailyEntriesContext.test.tsx`, `__tests__/utils/dailyEntries.test.ts` |
+
+`GratitudeScreen` renders only the background until entries have loaded, then mounts `GratitudeFlow`, which reads today's entry once to choose the starting step and prefill the forms, and renders a `SwipeFlow`.
+
+The `DailyEntriesProvider` wraps the whole tab layout, so Gratitude and Journal share one copy of the entries: the Journal calendar shows what was just written here without reloading.
+
+## Step flow
+
+The steps come from `GRATITUDE_STEPS` in `utils/dailyEntries.ts`: `Start → Gratitude → Great → Affirmation` (the `FlowSteps` enum in `constants/index.ts`).
+
+1. **Choosing where to start.** `getInitialGratitudeStep` looks at today's entry:
+   - "today great" or affirmation saved → Affirmation
+   - gratitude saved → Great
+   - nothing saved → Start
+2. **Start:** `<DailyQuote />`. The quote (30pt) and author (20pt, italic, no leading dash) are centered. While the quote loads, `PlantLoader` shows a seedling growing out of a pot on a loop.
+3. **Gratitude:** "I am grateful for ..." (italic, 1.5× the base 14pt size) and three multiline inputs. Any may be left blank.
+4. **Great:** "What would make today great?" in the same style, with three inputs.
+5. **Affirmation:** "Daily Affirmation" in the same style, with one input.
+
+Below each step is a `gesture-swipe-up` icon at 50% opacity, or `gesture-swipe-down` on the last step. There are no Continue or Submit buttons.
+
+**Drafts and saving:** `GratitudeFlow` holds the form values, prefilled from today's saved entry. The two list steps save when you swipe up past them; going back with a swipe down keeps what was typed but doesn't save it. The affirmation is the last step, so there is no swipe up past it: it saves as you type (the context batches writes).
+
+## Swiping and transitions
+
+`SwipeFlow` wraps the step in a `react-native-gesture-handler` pan gesture. Reanimated drives the animation.
+
+- **Dragging:** the step follows the finger vertically and fades as it moves; it is fully transparent at `FADE_DISTANCE` (160px). At either end of the flow the drag is damped to a quarter of the distance and springs back.
+- **Committing:** releasing past `SWIPE_DISTANCE` (80px), or flicking faster than `SWIPE_VELOCITY` (600px/s), moves on. The step slides out and fades (180ms), `commitStep` runs on the JS thread, and the next step slides in from the opposite side and fades in (240ms).
+- **On commit:** `commitStep` dismisses the keyboard. On a swipe up it calls the screen's `onLeaveForward(step)`, which saves that step.
+- **Double swipes:** an `isTransitioning` shared value ignores gestures until the new step has finished entering.
+- **Scrolling:** the steps sit in a `ScrollView`, and the pan runs alongside its native gesture. When a step is taller than the screen, a swipe only changes step once the content is scrolled to the matching edge. Bouncing is off so the two don't fight.
+
+## Data model and saving
+
+- **Storage key:** `DataKeys.DailyEntriesData`, whose value is still `thoughts-data` so data saved before the rename keeps loading.
+- **Shape:** `DailyEntries = Record<"YYYY-MM-DD", DailyEntry>`, where `DailyEntry` is `{ date, gratitude?, great?, affirmation?, journal? }` (`types/data.ts`). The day key comes from `utils/time.getDate()`.
+- **Updates:** `saveGratitude`, `saveTodayGreat`, `saveAffirmation` and `saveJournal` all go through `saveField`, which sets one field of today's entry. It ignores calls made before the load finishes, so empty initial state can't overwrite stored data.
+- **Blank values:** values are trimmed. Blank text, or a list whose answers are all blank, removes that field from today's entry, so a skipped step doesn't put a dot on the calendar.
+- **Writing:** any change to `entries` schedules a single write of the whole object, 300ms later. The write is also blocked until loading is done.
+
+## Daily quote
+
+- **At launch:** `hooks/useCachedResources.ts` runs `migrateDateKeys()` (`storage/migrations.ts`), then calls `startJournalInit()` without waiting for it.
+- **Fetching:** `startJournalInit` fetches from forismatic (`constants/api.ts`) with an 8-second timeout. It caches the result in `journal-data` under `daily-quote-<date>`, and only one request runs at a time.
+- **Showing it:** each time the tab gains focus, `DailyQuote` waits for that request and reads the cached quote, showing the plant until then. If there isn't one, it shows one of `FALLBACK_QUOTES` (`constants/fallbackQuotes.ts`), picked by day number.
+
+## Known issues and ideas
+
+- [x] **No way back or to edit:** fixed by swipe-down navigation; going back prefills today's saved values.
+- [ ] **Midnight doesn't reset the flow:** the starting step and drafts are read once, when the flow mounts. If the app stays open past midnight, it keeps yesterday's step and typed values, but saves go to the new day.
+- [ ] **Swipe-only navigation:** there is no VoiceOver action or button to change step, so screen-reader users can't move through the flow. The swipe icons have accessibility labels but aren't actions.
+- [ ] **Swiping on a focused multiline input** may scroll the text inside it instead of changing step; swiping on the label or empty space always works.
+- [ ] **List inputs don't capitalize:** they set `autoCapitalize="none"`.
+- [ ] **Brief plant flash:** when the quote is already cached, the plant shows for a frame or two before the quote.
+- [ ] **The quote isn't italic:** its style asks for `sans3-italic`, but `SansProBoldText` overrides the font family. Use `SansProItalicText` if italic is wanted.
+- [ ] **Quotes pile up:** `journal-data` keeps every day's quote and is never pruned.
+- [x] **Dead code:** `JournalSteps.Save` went with the rename to `FlowSteps`. Still left: `JournalDataKeys.JournalEntries`, the `Screens` enum, `clearJournalEntries`, and commented-out code in `storage/journal.ts`.
+- [ ] **Inconsistent imports:** `DailyQuote` and `storage/journal.ts` still use relative imports, while newer code uses the `@/` alias.
+
+## Changelog
+
+- 2026-12-05: Doc created.
+- 2026-12-05: Swipe up/down replaces the Continue and Submit buttons, with drag-to-fade transitions. Steps save on swipe up and may be left blank. Calendar → Journal goes back with prefilled values. Daily quote is 1.25× larger (Trello EJ874KMC).
+- 2026-12-05: Renamed from Thoughts to Gratitude, with a hand-heart tab icon. Centered quote with an italic author, plant animation while loading, swipe icons instead of text hints, italic 1.5× prompts, and new "What would make today great?" and Daily Affirmation steps. Journal and Calendar moved to the new Journal tab (Trello lgSBQK7P).

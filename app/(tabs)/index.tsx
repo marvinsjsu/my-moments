@@ -1,1 +1,1 @@
-export { default } from "@/screens/JournalScreen";
+export { default } from "@/screens/GratitudeScreen";

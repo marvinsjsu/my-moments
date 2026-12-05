@@ -4,20 +4,23 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { SansProBoldText, SansProText } from "./SansProText";
 import { PRIMARY_YELLOW, TEXT_COLOR, INPUT_BORDER_COLOR } from "@/constants/styles";
 import { getMonthGrid } from "@/utils/calendar";
+import { hasContent } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
 
-import { ThoughtEntries, ThoughtEntry } from "@/types/data";
+import { DailyEntries, GratitudeFormData, TodayGreatFormData } from "@/types/data";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 const CALENDAR_WIDTH = 320;
 
 type Props = {
-  entries: ThoughtEntries,
+  entries: DailyEntries,
 };
 
-const hasContent = (entry?: ThoughtEntry) => !!entry && (!!entry.journal || !!entry.gratitude);
+// Non-blank answers of a three-item list step, in order.
+const listItems = (list?: GratitudeFormData | TodayGreatFormData): string[] =>
+  list ? Object.values(list).filter(Boolean) : [];
 
-export default function ThoughtsCalendar({ entries }: Props) {
+export default function JournalCalendar({ entries }: Props) {
   const today = getDate();
   const [ cursor, setCursor ] = useState(() => {
     const now = new Date();
@@ -35,9 +38,8 @@ export default function ThoughtsCalendar({ entries }: Props) {
   };
 
   const entry = entries[selected];
-  const gratitude = entry?.gratitude
-    ? [entry.gratitude.gratitude1, entry.gratitude.gratitude2, entry.gratitude.gratitude3].filter(Boolean)
-    : [];
+  const gratitude = listItems(entry?.gratitude);
+  const great = listItems(entry?.great);
 
   return (
     <View style={styles.container}>
@@ -99,6 +101,20 @@ export default function ThoughtsCalendar({ entries }: Props) {
             {gratitude.map((g, i) => (
               <SansProText key={i}>{i + 1}. {g}</SansProText>
             ))}
+          </>
+        )}
+        {great.length > 0 && (
+          <>
+            <SansProBoldText style={styles.label}>Today would be great if</SansProBoldText>
+            {great.map((g, i) => (
+              <SansProText key={i}>{i + 1}. {g}</SansProText>
+            ))}
+          </>
+        )}
+        {!!entry?.affirmation && (
+          <>
+            <SansProBoldText style={styles.label}>Affirmation</SansProBoldText>
+            <SansProText>{entry.affirmation}</SansProText>
           </>
         )}
         {!!entry?.journal && (

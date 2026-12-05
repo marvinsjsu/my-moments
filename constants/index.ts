@@ -4,7 +4,9 @@ export enum DataKeys {
   FocusData = "focus-data",
   TaskData = "task-data",
   MatchHistory = "match-history",
-  ThoughtsData = "thoughts-data",
+  // Daily entries for the Gratitude and Journal tabs. The value predates the
+  // rename from "Thoughts" and is kept so existing data still loads.
+  DailyEntriesData = "thoughts-data",
 };
 
 export enum JournalDataKeys {
@@ -17,10 +19,12 @@ export enum Screens {
   JournalScreen = "journal",
 };
 
-export enum JournalSteps {
+// Steps of the swipe flows on the Gratitude and Journal tabs.
+export enum FlowSteps {
   Start = "start",
   Gratitude = "gratitude",
+  Great = "great",
+  Affirmation = "affirmation",
   Journal = "journal",
-  Save = "save",
   Calendar = "calendar",
 };

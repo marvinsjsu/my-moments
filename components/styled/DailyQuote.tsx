@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { useIsFocused } from "expo-router";
 
-import { SansProBoldText } from "./SansProText";
+import PlantLoader from "./PlantLoader";
+import { SansProBoldText, SansProItalicText } from "./SansProText";
 import { getDailyQuote, getFallbackQuote, startJournalInit } from "../../storage/journal";
 
 import { DailyQuoteItem } from "../../types/data";
@@ -33,16 +34,16 @@ export default function DailyQuote() {
     };
   }, [isFocused]);
 
-  if (!quote) return null;
+  if (!quote) return <PlantLoader />;
 
   return(
     <View style={styles.container}>
       <SansProBoldText style={styles.quote}>
         &quot;{quote.quoteText}&quot;
       </SansProBoldText>
-      <SansProBoldText style={styles.author}>
-        - {quote.quoteAuthor}
-      </SansProBoldText>
+      <SansProItalicText style={styles.author}>
+        {quote.quoteAuthor}
+      </SansProItalicText>
     </View>
   );
 }
@@ -59,11 +60,11 @@ const styles = StyleSheet.create({
     lineHeight: 38,
     fontWeight: "700",
     fontFamily: "sans3-italic",
+    textAlign: "center",
   },
   author: {
     fontSize: 20,
     marginTop: 8,
-    fontWeight: "500",
-    textAlign: "right",
+    textAlign: "center",
   }
 });

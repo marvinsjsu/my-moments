@@ -9,11 +9,11 @@ import { PRIMARY_YELLOW } from "@/constants/styles";
 const SECTIONS: AccordionSection[] = [
   {
     key: "why-journal",
-    title: "Why the thoughts section?",
+    title: "Why the gratitude and journal sections?",
     content: `
       I recently learned how important it is to keep track of our thoughts, and one
-      way we can do this is by keeping a journal.  The thought section of this app
-      is based on the Best Journal Ever (can find this on Amazon).  It offers a
+      way we can do this is by keeping a journal.  The gratitude and journal sections
+      of this app are based on the Best Journal Ever (can find this on Amazon).  It offers a
       quote we can think about, allows us to write what we're grateful for, and
       our aspiration for the day.  Then we can write whatever it is that's
       occupying our minds.

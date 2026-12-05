@@ -4,7 +4,7 @@ import { View, StyleSheet, TextInput } from "react-native";
 import { SansProBoldText } from "../../styled/SansProText";
 import { TEXT_COLOR, PLACEHOLDER_COLOR, INPUT_BORDER_COLOR } from "../../../constants/styles";
 
-// Controlled: the Thoughts screen owns the value and saves it when the user
+// Controlled: the Journal screen owns the value and saves it when the user
 // swipes up to the next step.
 type JournalFormProps = {
   value: string,

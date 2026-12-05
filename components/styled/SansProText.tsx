@@ -23,3 +23,15 @@ export function SansProBoldText(props: TextProps) {
     </Text>
   );
 }
+
+// Bold italic (the only italic face loaded).
+export function SansProItalicText(props: TextProps) {
+  return (
+    <Text
+      {...props}
+      style={[props.style, { fontFamily: "sans3-italic", color: TEXT_COLOR }]}
+    >
+      {props.children}
+    </Text>
+  );
+}
