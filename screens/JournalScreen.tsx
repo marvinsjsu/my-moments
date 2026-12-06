@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 
 import GradientBackground from "@/components/styled/GradientBackground";
 import JournalCalendar from "@/components/styled/JournalCalendar";
@@ -6,7 +7,7 @@ import SwipeFlow from "@/components/styled/SwipeFlow";
 import JournalForm from "@/components/forms/journal/JournalForm";
 import SleepForm from "@/components/forms/journal/SleepForm";
 import { useDailyEntries } from "@/context/DailyEntriesContext";
-import { FlowSteps } from "@/constants";
+import { FLOW_RESET_PARAM, FlowSteps } from "@/constants";
 import { DailyEntry, SleepTimes } from "@/types/data";
 import { JOURNAL_STEPS, getInitialJournalStep } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
@@ -28,6 +29,8 @@ export default function JournalScreen() {
 
 function JournalFlow({ today }: { today?: DailyEntry }) {
   const { entries, saveJournal, saveSleep } = useDailyEntries();
+  // Changes on each horizontal swipe into this tab (see TabSwipe).
+  const { [FLOW_RESET_PARAM]: flowReset } = useLocalSearchParams<{ [FLOW_RESET_PARAM]?: string }>();
   // Today's values as entered, prefilled from what is saved; each step is
   // persisted when the user swipes up past it.
   const [ sleepDraft, setSleepDraft ] = useState<SleepTimes>(() => today?.sleep ?? {});
@@ -52,9 +55,12 @@ function JournalFlow({ today }: { today?: DailyEntry }) {
   };
 
   return (
+    // A swipe in from another tab remounts the flow on its first step; the
+    // drafts above are kept. Otherwise it resumes after today's last save.
     <SwipeFlow
+      key={flowReset ?? "resume"}
       steps={JOURNAL_STEPS}
-      initialStep={getInitialJournalStep(today)}
+      initialStep={flowReset ? JOURNAL_STEPS[0] : getInitialJournalStep(today)}
       renderStep={renderStep}
       onLeaveForward={onLeaveForward}
       pinnedSteps={PINNED_STEPS}

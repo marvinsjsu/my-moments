@@ -4,13 +4,15 @@ import { useIsFocused } from "expo-router";
 
 import PlantLoader from "./PlantLoader";
 import { SansProItalicText, SansProText } from "./SansProText";
-import { getDailyQuote, getFallbackQuote, startJournalInit } from "../../storage/journal";
+import { getDailyQuote, getFallbackQuote, peekDailyQuote, startJournalInit } from "../../storage/journal";
 import { ZenQuotesURL } from "../../constants/api";
 
 import { DailyQuoteItem } from "../../types/data";
 
 export default function DailyQuote() {
-  const [ quote, setQuote ] = useState<DailyQuoteItem | null>(null);
+  // Starts from the quote already in memory, so a cached quote shows without
+  // the plant loader.
+  const [ quote, setQuote ] = useState<DailyQuoteItem | null>(() => peekDailyQuote() ?? null);
   const isFocused = useIsFocused();
 
   useEffect(() => {
