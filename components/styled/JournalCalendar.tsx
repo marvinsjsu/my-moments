@@ -19,6 +19,8 @@ const CALENDAR_WIDTH = 320;
 const DETAIL_FONT_SIZE = 21;
 const DETAIL_LINE_HEIGHT = DETAIL_FONT_SIZE * 1.5;
 const HEADING_FONT_SIZE = DETAIL_FONT_SIZE * 1.75 * 0.75;
+// The selected date ("Saturday - December 5, 2026") is 0.75x the headings.
+const DATE_FONT_SIZE = HEADING_FONT_SIZE * 0.75;
 // Space between the calendar grid and the date (1.5x the former 16px).
 const DETAIL_MARGIN_TOP = 24;
 
@@ -101,13 +103,14 @@ export default function JournalCalendar({ entries }: Props) {
         </View>
       ))}
 
-      {/* Only the details scroll; the month grid above stays put. */}
+      <SansProBoldText style={styles.date}>{formatDayHeading(selected)}</SansProBoldText>
+
+      {/* Only the details scroll; the month grid and the date above stay put. */}
       <SwipeFlowScrollView
         style={styles.detailScroll}
         contentContainerStyle={styles.detail}
         showsVerticalScrollIndicator={false}
       >
-        <SansProBoldText style={styles.heading}>{formatDayHeading(selected)}</SansProBoldText>
         {!hasContent(entry) && (
           <SansProText style={styles.text}>No entry for this day.</SansProText>
         )}
@@ -176,7 +179,13 @@ const styles = StyleSheet.create({
   },
   dayText: { fontFamily: "sanspro", fontSize: 16 },
   dot: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
-  detailScroll: { flex: 1, marginTop: DETAIL_MARGIN_TOP },
+  date: {
+    fontSize: DATE_FONT_SIZE,
+    lineHeight: DATE_FONT_SIZE * 1.2,
+    marginTop: DETAIL_MARGIN_TOP,
+    marginBottom: 4,
+  },
+  detailScroll: { flex: 1 },
   detail: { gap: 4, paddingBottom: 16 },
   heading: { fontSize: HEADING_FONT_SIZE, lineHeight: HEADING_FONT_SIZE * 1.2 },
   text: { fontSize: DETAIL_FONT_SIZE, lineHeight: DETAIL_LINE_HEIGHT },

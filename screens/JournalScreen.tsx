@@ -11,8 +11,8 @@ import { DailyEntry, SleepTimes } from "@/types/data";
 import { JOURNAL_STEPS, getInitialJournalStep } from "@/utils/dailyEntries";
 import { getDate } from "@/utils/time";
 
-// The calendar stays fixed at the top; only the selected day's details below
-// it scroll.
+// The calendar and the selected date stay fixed at the top; only the day's
+// details below them scroll.
 const PINNED_STEPS: readonly FlowSteps[] = [FlowSteps.Calendar];
 
 // Waits for the stored entries, then mounts the flow so its initial step and
@@ -58,6 +58,8 @@ function JournalFlow({ today }: { today?: DailyEntry }) {
       renderStep={renderStep}
       onLeaveForward={onLeaveForward}
       pinnedSteps={PINNED_STEPS}
+      // The calendar (last step) has no swipe-down icon.
+      showLastStepHint={false}
     />
   );
 }
