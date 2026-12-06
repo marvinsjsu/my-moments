@@ -12,6 +12,7 @@
 #   trello.sh move    <card-id> <list-id>         move card to a list
 #   trello.sh comment <card-id>                   add a comment; text is read from stdin
 #   trello.sh check   <card-id> <check-item-id> [complete|incomplete]
+#   trello.sh create  <list-id> <name>            create a card at the bottom of a list; description is read from stdin
 set -euo pipefail
 
 API="https://api.trello.com/1"
@@ -82,8 +83,14 @@ case "$cmd" in
     [[ $state == complete || $state == incomplete ]] || die "state must be complete or incomplete"
     req PUT "/cards/$id/checkItem/$item" -d "state=$state" | pretty
     ;;
+  create)
+    list=$(norm_id "${1:-}"); name=${2:-}
+    [[ -n $name ]] || die "usage: trello.sh create <list-id> <name>  (description on stdin)"
+    req POST /cards -d "idList=$list" -d pos=bottom \
+      --data-urlencode "name=$name" --data-urlencode "desc@-" | pretty
+    ;;
   *)
-    sed -n '2,14p' "$0" >&2
+    sed -n '2,15p' "$0" >&2
     exit 1
     ;;
 esac
