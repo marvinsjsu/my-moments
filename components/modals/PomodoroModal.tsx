@@ -35,7 +35,7 @@ export default function PomodoroModal() {
         <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
           <Text style={styles.heading}>Steps</Text>
           <Text style={styles.step}>
-            1. choose and set a task to focus on
+            1. add the tasks to focus on, in order
           </Text>
           <Text style={styles.step}>
             2. start the timer (default is 25 mins)
@@ -44,10 +44,10 @@ export default function PomodoroModal() {
             3. work on the task until the timer rings
           </Text>
           <Text style={styles.step}>
-            4. take a short break (~5 mins)
+            4. take a short break (5 mins), then start the next task
           </Text>
           <Text style={styles.step}>
-            Every 4 Pomodoros take a longer break (~10 - 15 mins).
+            Every 3 Pomodoros take a longer break (30 mins), then start the count over.
           </Text>
           <Text style={styles.heading}>Pomodoro Principle</Text>
           <Text style={styles.body}>

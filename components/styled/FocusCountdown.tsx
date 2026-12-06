@@ -1,103 +1,100 @@
-import React, { useState, useEffect} from "react";
+import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
-import TimerRing from "./TimerRing";
-import FocusTask from "./FocusTask";
-import { useCountdown } from "../../hooks/useCountdown";
-
-import { countdownDisplay } from "../../utils/time";
-import { addFocusItem } from "../../storage/focus";
+import TimerRing from "@/components/styled/TimerRing";
+import FocusTask from "@/components/styled/FocusTask";
+import SuccessImage from "@/components/styled/SuccessImage";
+import { FocusSession } from "@/hooks/useFocusSession";
+import { countdownDisplay } from "@/utils/time";
+import { LONG_BREAK_MINUTES, PRESET_MINUTES } from "@/utils/focus";
 import { ThemeColors } from "@/constants/styles";
 import { useAppTheme, useThemedStyles } from "@/context/ThemeContext";
 
-const KEEP_AWAKE_TAG = "focus-countdown";
-
-// Duration presets in minutes, matching MyMoment. The first is the default.
-const PRESET_MINUTES = [25, 20, 15];
-const DEFAULT_DURATION = PRESET_MINUTES[0] * 60;
-
-type FocusCountdownProp = {
-  activity: string,
-  // Called the moment the timer reaches zero.
-  onComplete?: () => void,
-  // Called after the completion pulse has finished.
-  onDone: () => void,
+type FocusCountdownProps = {
+  session: FocusSession,
 };
 
-export default function FocusCountdown({ activity, onComplete, onDone }: FocusCountdownProp) {
+// The Focus tab's second step: the Pomodoro timer for the first queued item,
+// the break between items, and the "all done" view.
+export default function FocusCountdown({ session }: FocusCountdownProps) {
   const styles = useThemedStyles(makeStyles);
   const { colors } = useAppTheme();
-  // No initial value: the timer waits for the play button instead of auto-starting.
-  const [{ countDown, isStarted, isPaused }, { start, pause }] = useCountdown();
-  const [ selectedDuration, setSelectedDuration ] = useState<number>(DEFAULT_DURATION);
+  const {
+    queue,
+    phase,
+    countDown,
+    isPaused,
+    isCelebrating,
+    completedCount,
+    selectedDuration,
+    breakDuration,
+  } = session;
+  const current = queue[0];
 
-  // The hook stops at -1 and stays "started" until restarted, so this holds
-  // from the moment the timer reaches zero until the modal moves on.
-  const isComplete = isStarted && countDown === -1;
+  if (phase === "break") {
+    const isLong = breakDuration === LONG_BREAK_MINUTES * 60;
+    return (
+      <View style={styles.container}>
+        <SuccessImage imageStyle={styles.gif} />
+        <Text style={styles.heading}>{isLong ? "Long break" : "Break"}</Text>
+        <Text
+          style={styles.breakTime}
+          accessibilityRole="timer"
+          accessibilityLabel={`${countdownDisplay(Math.max(0, countDown))} of break remaining`}
+        >
+          {countdownDisplay(Math.max(0, countDown))}
+        </Text>
+        {current && <Text style={styles.upNext}>Up next: {current.activity}</Text>}
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}
+          onPress={session.skipBreak}
+        >
+          <Text style={styles.textButtonLabel}>Skip break</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
-  const storeFocusItem = async () => {
-    await addFocusItem({
-      activity,
-      duration: selectedDuration,
-    });
-  };
+  if (!current && !isCelebrating) {
+    return (
+      <View style={styles.container}>
+        {completedCount > 0 && <SuccessImage imageStyle={styles.gif} />}
+        <Text style={styles.heading}>
+          {completedCount > 0 ? "All done!" : "Nothing to focus on yet"}
+        </Text>
+        <Text style={styles.upNext}>Swipe down to add a focus item.</Text>
+      </View>
+    );
+  }
 
-  // Keep the screen on only while the timer is actually running. The cleanup
-  // also releases it when paused, finished, or when the modal closes (unmount).
-  useEffect(() => {
-    if (!isStarted || isPaused) return;
-
-    activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch((error) => {
-      console.warn("Failed to keep screen awake: ", error);
-    });
-
-    return () => {
-      deactivateKeepAwake(KEEP_AWAKE_TAG);
-    };
-  }, [isStarted, isPaused]);
-
-  useEffect(() => {
-    if (isComplete) {
-      storeFocusItem();
-      onComplete?.();
-    }
-  }, [isComplete]);
-
+  const isFocusing = phase === "focus";
   let progress = 1;
   let timeDisplay = countdownDisplay(selectedDuration);
 
-  if (isComplete) {
+  if (isCelebrating) {
     progress = 0;
     timeDisplay = countdownDisplay(0);
-  } else if (isStarted) {
+  } else if (isFocusing) {
     progress = Math.max(0, countDown) / selectedDuration;
-    timeDisplay = countdownDisplay(countDown);
+    timeDisplay = countdownDisplay(Math.max(0, countDown));
   }
 
-  const isRunning = isStarted && !isPaused;
-  const presetsDisabled = isStarted;
-
-  const onPlayPress = () => {
-    if (!isStarted) {
-      start(selectedDuration);
-    } else if (isPaused) {
-      start();
-    } else {
-      pause();
-    }
-  };
-
-  const playLabel = !isStarted ? "Start" : isPaused ? "Resume" : "Pause";
+  const isRunning = isFocusing && !isPaused && !isCelebrating;
+  const playLabel = !isFocusing
+    ? `Start ${current?.activity ?? ""}`.trim()
+    : isPaused ? "Resume" : "Pause";
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.activity}>{activity}</Text>
+        {/* After a break, the next item is offered here until the user starts it. */}
+        {!isFocusing && completedCount > 0 && <Text style={styles.upNext}>Up next</Text>}
+        <Text style={styles.activity}>{current?.activity}</Text>
         <FocusTask />
       </View>
-      <TimerRing progress={progress} pulse={isComplete} onPulseEnd={onDone}>
+      <TimerRing progress={progress} pulse={isCelebrating}>
         <Text
           style={styles.countdown}
           accessibilityRole="timer"
@@ -109,9 +106,9 @@ export default function FocusCountdown({ activity, onComplete, onDone }: FocusCo
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={playLabel}
-        disabled={isComplete}
+        disabled={isCelebrating}
         style={({ pressed }) => [styles.playButton, pressed && styles.pressed]}
-        onPress={onPlayPress}
+        onPress={isFocusing ? session.togglePause : session.startFocus}
       >
         <FontAwesome5
           name={isRunning ? "pause" : "play"}
@@ -125,20 +122,22 @@ export default function FocusCountdown({ activity, onComplete, onDone }: FocusCo
         {PRESET_MINUTES.map((minutes) => {
           const duration = minutes * 60;
           const isSelected = duration === selectedDuration;
+          // Presets lock while a timer runs; they apply to every item.
+          const disabled = isFocusing;
 
           return (
             <Pressable
               key={minutes}
               accessibilityRole="button"
               accessibilityLabel={`${minutes} minutes`}
-              accessibilityState={{ selected: isSelected, disabled: presetsDisabled }}
-              disabled={presetsDisabled}
+              accessibilityState={{ selected: isSelected, disabled }}
+              disabled={disabled}
               style={[
                 styles.presetButton,
                 isSelected && styles.presetButtonSelected,
-                presetsDisabled && styles.disabled,
+                disabled && styles.disabled,
               ]}
-              onPress={() => setSelectedDuration(duration)}
+              onPress={() => session.setSelectedDuration(duration)}
             >
               <Text style={[styles.presetText, isSelected && styles.presetTextSelected]}>
                 {minutes}
@@ -153,21 +152,42 @@ export default function FocusCountdown({ activity, onComplete, onDone }: FocusCo
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
-    flex: 1,
     width: "100%",
+    paddingHorizontal: 20,
     justifyContent: "center",
     alignItems: "center",
-    gap: 40,
+    gap: 32,
   },
   header: {
     width: "100%",
     alignItems: "center",
     gap: 12,
   },
+  heading: {
+    color: colors.text,
+    fontSize: 28,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+  upNext: {
+    color: colors.text,
+    fontSize: 18,
+    textAlign: "center",
+  },
   activity: {
     color: colors.text,
     fontSize: 30,
     textAlign: "center",
+  },
+  gif: {
+    height: 220,
+    width: 320,
+  },
+  breakTime: {
+    fontSize: 64,
+    fontWeight: "bold",
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
   },
   countdown: {
     fontSize: 64,
@@ -185,6 +205,18 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  textButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: colors.text,
+  },
+  textButtonLabel: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: "bold",
   },
   presets: {
     flexDirection: "row",
