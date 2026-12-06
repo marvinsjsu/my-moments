@@ -29,9 +29,21 @@ const FIELDS: { name: Field, label: string, placeholder: string, defaultTime: st
 
 // Relative to the Gratitude prompt and input text.
 const DATE_FONT_SIZE = PROMPT_FONT_SIZE * 1.75;
+// The weekday ("Saturday") is 1.2x the date size it used to share.
+const WEEKDAY_FONT_SIZE = DATE_FONT_SIZE * 1.2;
 const LABEL_FONT_SIZE = PROMPT_FONT_SIZE * 0.8 * 1.75;
+const LABEL_LINE_HEIGHT = Math.round(LABEL_FONT_SIZE * 1.25);
 const TIME_FONT_SIZE = INPUT_FONT_SIZE * 1.5;
 const TIME_LINE_HEIGHT = Math.round(INPUT_LINE_HEIGHT * 1.5 * 1.5);
+const TIME_PADDING = 6;
+// The visible gap between a label and its time: the label's leading below its
+// text, the time's top padding and the time's leading above its text (about
+// 33px). Each time is pulled up a quarter of that, so the gap is 0.75x.
+const LABEL_TIME_GAP =
+  (LABEL_LINE_HEIGHT - LABEL_FONT_SIZE) / 2 + TIME_PADDING + (TIME_LINE_HEIGHT - TIME_FONT_SIZE) / 2;
+const TIME_PULL_UP = Math.round(LABEL_TIME_GAP * 0.25);
+// The date and fields sit this much lower than SwipeFlow would center them.
+const SECTION_OFFSET = 12;
 
 // Controlled: the Journal screen owns the times and saves them when the user
 // swipes up to the journal entry.
@@ -148,6 +160,9 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     width: 320,
     // Doubles the space above SwipeFlow's swipe icon (its 20 gap + 24 margin).
     marginBottom: 44,
+    // Shifts only this section down, nearer the screen's center; the swipe
+    // icon below stays where it was.
+    top: SECTION_OFFSET,
   },
   dateBlock: {
     alignItems: "center",
@@ -155,8 +170,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: 60,
   },
   weekday: {
-    fontSize: DATE_FONT_SIZE,
-    lineHeight: Math.round(DATE_FONT_SIZE * 1.25),
+    fontSize: WEEKDAY_FONT_SIZE,
+    lineHeight: Math.round(WEEKDAY_FONT_SIZE * 1.25),
     textAlign: "center",
   },
   date: {
@@ -171,13 +186,14 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   label: {
     fontSize: LABEL_FONT_SIZE,
-    lineHeight: Math.round(LABEL_FONT_SIZE * 1.25),
+    lineHeight: LABEL_LINE_HEIGHT,
     opacity: 0.8,
     textAlign: "center",
   },
   timeButton: {
     minWidth: 120,
-    paddingVertical: 6,
+    marginTop: -TIME_PULL_UP,
+    paddingVertical: TIME_PADDING,
     alignItems: "center",
   },
   time: {

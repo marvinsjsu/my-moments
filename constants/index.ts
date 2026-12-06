@@ -36,3 +36,8 @@ export enum FlowSteps {
   Journal = "journal",
   Calendar = "calendar",
 };
+
+// Route param TabSwipe sets, to a new value on each horizontal swipe, on the
+// tab it opens. Gratitude and Journal restart their flow at the first step
+// when it changes; tapping the tab bar leaves it as it was.
+export const FLOW_RESET_PARAM = "flowReset";

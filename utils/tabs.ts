@@ -7,3 +7,13 @@ export function getAdjacentTab<T>(tabs: readonly T[], current: T, direction: 1 |
   if (index === -1 || tabs.length < 2) return null;
   return tabs[(index + direction + tabs.length) % tabs.length];
 }
+
+let flowResetCount = 0;
+
+// A value never returned before in this app session, for TabSwipe's
+// FLOW_RESET_PARAM: each swipe gets its own, so the tab it opens can tell a new
+// swipe from the last one.
+export function nextFlowResetKey(): string {
+  flowResetCount += 1;
+  return String(flowResetCount);
+}

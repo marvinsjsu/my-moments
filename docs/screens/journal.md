@@ -19,9 +19,9 @@ The Journal tab holds last night's sleep times, a free-form journal entry for to
 
 ## Step flow
 
-`Sleep → Journal → Calendar`. `JournalScreen` waits for entries to load, then mounts `JournalFlow`, which resumes after the last step saved today: the Calendar if today's journal is saved, the Journal if only the sleep times are, and Sleep otherwise.
+`Sleep → Journal → Calendar`. `JournalScreen` waits for entries to load, then mounts `JournalFlow`, which resumes after the last step saved today: the Calendar if today's journal is saved, the Journal if only the sleep times are, and Sleep otherwise. That applies when the app opens and when you tap the tab bar; swiping left or right into the tab always starts on Sleep, keeping the drafts (the `flowReset` param, described in [gratitude.md](gratitude.md#step-flow)).
 
-1. **Sleep:** today's weekday ("Saturday", 1.75x the prompt size) with the date below it ("December 5, 2026", 0.8x the weekday), over two centered fields labeled "went to sleep last night at" and "and woke up at" (1.4x the prompt size). Until a time is picked, the fields show the dimmed placeholders "9:30pm" and "7am". Times are plain text with no border, 1.5x the Gratitude input size with 2.25x its line height, in fields at least 120px wide. The gap between the date and the fields, and between the fields and the swipe icon, is twice the default.
+1. **Sleep:** today's weekday ("Saturday", 2.1x the prompt size: 1.2x the 1.75x it used to share with the date) with the date below it ("December 5, 2026", 1.4x the prompt size), over two centered fields labeled "went to sleep last night at" and "and woke up at" (1.4x the prompt size). Until a time is picked, the fields show the dimmed placeholders "9:30pm" and "7am". Times are plain text with no border, 1.5x the Gratitude input size with 2.25x its line height, in fields at least 120px wide. Each time is pulled up 8px (`TIME_PULL_UP`), a quarter of the roughly 33px visible gap to its label, so that gap is 0.75x what it was. The gap between the date and the fields, and between the fields and the swipe icon, is twice the default. The whole section sits 12px lower than centered (`SECTION_OFFSET`, a `top` offset); the swipe icon doesn't move.
    - iOS: tapping opens a bottom sheet (a React Native `Modal`) holding the `@react-native-community/datetimepicker` spinner, which starts at the stored time or the placeholder's (9:30 PM or 7:00 AM). Done saves it; Cancel or tapping outside the sheet discards it. The sheet keeps the wheel apart from the flow's vertical swipe.
    - Android: tapping opens the clock dialog (`DateTimePickerAndroid.open`); only a confirmed pick is kept.
    - Either or both may be left unset. The times save when you swipe up to the journal.
@@ -44,6 +44,8 @@ Data is stored in the same daily entry as the Gratitude steps; see [gratitude.md
 - [ ] **Date header is read at render:** like the flow itself, it doesn't update past midnight while the step is open.
 
 ## Changelog
+
+- 2026-12-05: Swiping left/right into the tab always starts on Sleep. On the Sleep step the weekday is 1.2x larger, each label-to-time gap is 0.75x, and the section sits 12px lower (Trello epJL2gZO).
 
 - 2026-12-05: The Calendar's swipe-down icon is gone, the selected date is pinned with the grid (only the details scroll) and is 0.75x smaller, about 20.7px (Trello uh0MDy0Q).
 

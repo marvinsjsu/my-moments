@@ -29,6 +29,8 @@ The steps come from `GRATITUDE_STEPS` in `utils/dailyEntries.ts`: `Start → Gra
    - "today great" or affirmation saved → Affirmation
    - gratitude saved → Great
    - nothing saved → Start
+
+   That applies when the app opens and when you tap the tab bar. Swiping left or right into the tab (`TabSwipe`) always starts on Start instead: it navigates with a new `flowReset` route param (`FLOW_RESET_PARAM` in `constants/index.ts`, values from `nextFlowResetKey` in `utils/tabs.ts`), and `GratitudeFlow` uses that value as `SwipeFlow`'s `key`, so the flow remounts on its first step. The drafts live in `GratitudeFlow`, so they stay filled in.
 2. **Start:** `<DailyQuote />`. The quote (45pt bold italic, 71pt line height, no quotation marks) and author (20pt, upright, no leading dash, 14px below the quote) are centered, with a small underlined "Inspirational quotes provided by ZenQuotes API" link under quotes that came from ZenQuotes. The gap from the quote to the swipe-up icon is 96px (1.5× the 64px the other steps get), via `DailyQuote`'s bottom margin. While the quote loads, `PlantLoader` shows a seedling growing out of a pot on a loop.
 3. **Gratitude:** "I am grateful for ..." (italic, 1.5× the base 14pt size) and three multiline inputs. Any may be left blank. Each input is numbered ("1.", "2.", "3."); the numbers are labels drawn where a placeholder would sit, so they stay visible while typing, and the text starts after them. Typed text is 1.75× the base size (24.5pt) with a 37pt line height (1.5× the font size); `INPUT_FONT_SIZE` and `INPUT_LINE_HEIGHT` in `ListForm.tsx`.
 4. **Great:** "What would make today great?" in the same style, with three inputs.
@@ -66,7 +68,8 @@ Below each step is a 54px `gesture-swipe-up` icon at 20% opacity. Done has no ic
 
 - **At launch:** `hooks/useCachedResources.ts` runs `migrateDateKeys()` (`storage/migrations.ts`), then calls `startJournalInit()` without waiting for it.
 - **Fetching:** `startJournalInit` fetches ZenQuotes' quote of the day (`https://zenquotes.io/api/today`, in `constants/api.ts`) with an 8-second timeout. `parseZenQuote` turns the `[{ q, a }]` response into a `DailyQuoteItem` with `source: "zenquotes"`, and rejects a response with no quote or ZenQuotes' rate-limit reply (author `zenquotes.io`). It caches the result in `journal-data` under `daily-quote-<date>`, and only one request runs at a time. A quote already cached from forismatic for the day is kept (shown without the credit).
-- **Showing it:** each time the tab gains focus, `DailyQuote` waits for that request and reads the cached quote, showing the plant until then. If there isn't one, it shows one of `FALLBACK_QUOTES` (`constants/fallbackQuotes.ts`), picked by day number.
+- **Fetching once a day:** `initJournal` only fetches when today's quote isn't cached. Once read or fetched, the quote is also kept in memory (`peekDailyQuote`), keyed by day, so later reads skip storage. After a failed fetch (offline, timeout, rate limit) it waits `QUOTE_RETRY_MS` (5 minutes) before trying again, instead of retrying each time the tab gains focus. Tested in `__tests__/storage/journal.test.ts`.
+- **Showing it:** `DailyQuote` starts from the in-memory quote, so a cached quote shows at once. Each time the tab gains focus it also waits for that request and reads the cached quote, which picks up a new day's quote; the plant shows only while there is nothing to show yet. If there's no quote, it shows one of `FALLBACK_QUOTES` (`constants/fallbackQuotes.ts`), picked by day number.
 
 ## Known issues and ideas
 
@@ -75,7 +78,7 @@ Below each step is a 54px `gesture-swipe-up` icon at 20% opacity. Done has no ic
 - [ ] **Swipe-only navigation:** there is no VoiceOver action or button to change step, so screen-reader users can't move through the flow. The swipe icons have accessibility labels but aren't actions.
 - [ ] **Swiping on a focused multiline input** may scroll the text inside it instead of changing step; swiping on the label or empty space always works.
 - [ ] **List inputs don't capitalize:** they set `autoCapitalize="none"`.
-- [ ] **Brief plant flash:** when the quote is already cached, the plant shows for a frame or two before the quote.
+- [x] **Brief plant flash:** fixed; a quote already in memory shows straight away. The plant can still flash once per app launch, on the first read from storage.
 - [x] **The quote isn't italic:** fixed; it uses `SansProItalicText`.
 - [ ] **Quotes pile up:** `journal-data` keeps every day's quote and is never pruned.
 - [x] **Dead code:** `JournalSteps.Save` went with the rename to `FlowSteps`. Still left: `JournalDataKeys.JournalEntries`, the `Screens` enum, `clearJournalEntries`, and commented-out code in `storage/journal.ts`.
@@ -84,6 +87,7 @@ Below each step is a 54px `gesture-swipe-up` icon at 20% opacity. Done has no ic
 ## Changelog
 
 - 2026-12-05: Doc created.
+- 2026-12-05: Swiping left/right into the tab always starts on the quote. The daily quote is kept in memory (no plant flash once loaded), and a failed fetch isn't retried for 5 minutes (Trello epJL2gZO).
 - 2026-12-05: First-day confetti plays only once ever (stored flag); later first-day celebrations show a meme instead (Trello lh62zQXp).
 - 2026-12-05: The meme is now the animated GIF; it had shipped as a single still frame (Trello lh62zQXp).
 - 2026-12-05: Quote italic without quotation marks, line height 1.25×; author upright with 1.75× the gap above it. Numbers on the list inputs stay visible as labels. Input text 1.75× larger with 1.5× line spacing. No swipe icon on Done (Trello rTYAYgxd).

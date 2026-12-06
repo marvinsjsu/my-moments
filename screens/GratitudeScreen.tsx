@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 
 import Confetti from "@/components/styled/Confetti";
 import DailyQuote from "@/components/styled/DailyQuote";
@@ -9,7 +10,7 @@ import AffirmationForm from "@/components/forms/gratitude/AffirmationForm";
 import GratitudeForm from "@/components/forms/gratitude/GratitudeForm";
 import TodayGreatForm from "@/components/forms/gratitude/TodayGreatForm";
 import { useDailyEntries } from "@/context/DailyEntriesContext";
-import { FlowSteps } from "@/constants";
+import { FLOW_RESET_PARAM, FlowSteps } from "@/constants";
 import { getSeenFirstDayConfetti, setSeenFirstDayConfetti } from "@/storage/celebration";
 import { DailyEntry, GratitudeFormData, TodayGreatFormData } from "@/types/data";
 import {
@@ -52,6 +53,8 @@ type GratitudeFlowProps = {
 
 function GratitudeFlow({ today, initialSeenConfetti }: GratitudeFlowProps) {
   const { entries, saveGratitude, saveTodayGreat, saveAffirmation } = useDailyEntries();
+  // Changes on each horizontal swipe into this tab (see TabSwipe).
+  const { [FLOW_RESET_PARAM]: flowReset } = useLocalSearchParams<{ [FLOW_RESET_PARAM]?: string }>();
   // Today's values as typed, prefilled from what is saved.
   const [ gratitudeDraft, setGratitudeDraft ] = useState<GratitudeFormData>(
     () => today?.gratitude ?? EMPTY_GRATITUDE
@@ -116,9 +119,12 @@ function GratitudeFlow({ today, initialSeenConfetti }: GratitudeFlowProps) {
 
   return (
     <>
+      {/* A swipe in from another tab remounts the flow on its first step; the
+          drafts above are kept. Otherwise it resumes after today's last save. */}
       <SwipeFlow
+        key={flowReset ?? "resume"}
         steps={GRATITUDE_STEPS}
-        initialStep={getInitialGratitudeStep(today)}
+        initialStep={flowReset ? GRATITUDE_STEPS[0] : getInitialGratitudeStep(today)}
         renderStep={renderStep}
         onLeaveForward={onLeaveForward}
         showLastStepHint={false}
