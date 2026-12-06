@@ -1,7 +1,12 @@
 import React from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, ImageStyle, StyleProp, StyleSheet, View } from "react-native";
 
-export default function SuccessImage() {
+type SuccessImageProps = {
+  // Overrides the image's size, e.g. to fit it inside a scrolling step.
+  imageStyle?: StyleProp<ImageStyle>,
+};
+
+export default function SuccessImage({ imageStyle }: SuccessImageProps) {
   return (
     <View style={styles.container}>
       <Image
@@ -9,7 +14,7 @@ export default function SuccessImage() {
         source={require("../../assets/defaults/success-marshawn-lynch.gif")}
         accessibilityLabel="Celebrate a successful moment of focus!"
         resizeMode="contain"
-        style={styles.image}
+        style={[styles.image, imageStyle]}
       />
     </View>
   );
