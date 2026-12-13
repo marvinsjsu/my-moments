@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 My Moments: an Expo (SDK 58) / React Native 0.88 / TypeScript app, primarily targeting iOS. It offers a daily gratitude flow (quote, gratitude, what would make today great, affirmation), a journal with a calendar of past days, and a Pomodoro-style focus timer. The app is being aligned with the sibling MyMoment project (Gratitude, Journal, Focus, Games, Settings); workouts, the planner, mood/sleep forms and the old auth have been removed. Settings holds appearance (dark/light mode, app color) and the About page.
 
+Product planning lives in [planning/](planning/): [planning/PRD.md](planning/PRD.md) has the vision, personas, prioritized features, constraints, design standards and success criteria. Check new work against it, and update it in the same branch when a feature changes priority or status.
+
 ## Commands
 
 - `npm install` (npm is the package manager; `package-lock.json` is the only lockfile)
